@@ -154,7 +154,7 @@ def ca_bundle() -> Optional[str]:
         import certifi
         if os.path.isfile(certifi.where()):
             return certifi.where()
-    except Exception:                                           # noqa: BLE001: no certifi: look for the system's list
+    except Exception:                                           # noqa: BLE001 - no certifi: look for the system's list
         pass
     return next((p for p in SYSTEM_CA_FILES if os.path.isfile(p)), None)
 

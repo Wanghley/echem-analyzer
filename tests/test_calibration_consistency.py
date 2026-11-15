@@ -1,5 +1,4 @@
 """One calibration line drives every number reported from it: the sensitivity, the detection limit and the samples."""
-import math
 
 import numpy as np
 import pytest

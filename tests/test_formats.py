@@ -4,9 +4,9 @@ import openpyxl
 import pytest
 
 import synth
-from echem_analyzer import importers, techniques
+from echem_analyzer import importers
 from echem_analyzer.io_palmsens import load_csv, load_pssession
-from echem_analyzer.models import Curve, DataFile, ProjectData, ProjectMeta, Response
+from echem_analyzer.models import DataFile, ProjectData, ProjectMeta, Response
 from echem_analyzer.project import load_project, save_project
 
 

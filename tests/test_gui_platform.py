@@ -5,11 +5,10 @@ from pathlib import Path
 import numpy as np
 import pytest
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QDialog, QDialogButtonBox
+from PySide6.QtWidgets import QDialogButtonBox
 
 import synth
 from echem_analyzer import electrode as electrode_engine
-from echem_analyzer import theme
 from echem_analyzer.gui import main_window as mw
 from echem_analyzer.gui.import_dialog import ImportDialog
 from echem_analyzer.project import SUFFIX
@@ -111,7 +110,6 @@ def test_dpv_analysis_to_study_and_calibration(qapp, lab, tmp_path):
     cal.refresh()
     cs = cal.study
     assert cs.ok and cs.conc_unit == "µM" and cs.options.quantity == "Peak height"
-    cs_lin = cal.study
     cal.model.setCurrentIndex(cal.model.findData("linear"))
     cal.restrict.setChecked(False)
     cs = cal.study

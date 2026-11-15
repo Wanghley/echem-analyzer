@@ -5,11 +5,10 @@ import csv
 from pathlib import Path
 from typing import Optional
 
-import numpy as np
 from PySide6.QtCore import QSignalBlocker, Qt
 from PySide6.QtWidgets import (
-    QCheckBox, QFrame, QFileDialog, QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QMessageBox,
-    QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
+    QCheckBox, QFrame, QFileDialog, QHBoxLayout, QListWidget, QListWidgetItem, QMessageBox,
+    QPushButton, QTableWidget, QTableWidgetItem, QWidget,
 )
 
 from .. import plots, theme
@@ -17,7 +16,7 @@ from ..ca_analysis import analyze_ca
 from ..models import CAAnalysisSettings, CAResult, Curve
 from ..reporting import g
 from .mpl_canvas import PlotWidget
-from .ui_kit import Card, Splitter, hint, persist_splitters
+from .ui_kit import Card, Splitter, hint
 from .session import Session, curve_run_label, curve_short_label, file_short
 
 HEADERS = ["File", "Run", "Method", "Sensitivity", "per cm²", "R²", "LOD", "LOQ", "C_x", "C_sample", "Unit"]

@@ -481,7 +481,6 @@ def window_icon() -> QIcon:
 
 def _drawn_logo(size: int = 64) -> QPixmap:
     """The fallback mark: a rounded accent tile carrying the pulse glyph."""
-    p = _current
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 64 64">'
            f'<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B82F6"/>'
            f'<stop offset="1" stop-color="#1D4ED8"/></linearGradient></defs>'

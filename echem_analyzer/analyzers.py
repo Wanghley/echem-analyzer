@@ -12,7 +12,7 @@ from typing import Any, Optional, Sequence
 
 import numpy as np
 
-from . import electrode, peaks, techniques, transients
+from . import peaks, techniques, transients
 from . import eis as eis_engine
 from .ca_analysis import analyze_ca, detect_step_events
 from .calibration import fit_linear
@@ -531,10 +531,8 @@ class CottrellAnalyzer(Analyzer):
         if anson:
             r = transients.anson(curve.x, curve.y, params["t0"], params["t1"], int(params["n_e"]), params["area_cm2"],
                                  params["conc_mM"], params["q_dl"])
-            lin = (r.slope, r.intercept, r.r2)
         else:
             r = transients.cottrell(curve.x, curve.y, params["t0"], params["t1"], int(params["n_e"]), params["area_cm2"], params["conc_mM"])
-            lin = (r.slope, r.intercept, r.r2)
         out.data = (anson, r)
         out.warnings = list(r.warnings)
         if not math.isfinite(r.slope):

@@ -1,6 +1,4 @@
 """Application shell: welcome page, theming, headline tiles, export actions, compact widgets."""
-import re
-from pathlib import Path
 
 import openpyxl
 import pytest

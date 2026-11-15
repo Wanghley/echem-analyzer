@@ -2,13 +2,13 @@
 from __future__ import annotations
 
 import math
-from dataclasses import asdict, fields
-from typing import Callable, Optional
+from dataclasses import asdict
+from typing import Optional
 
 from PySide6.QtCore import QSignalBlocker, Qt
 from PySide6.QtWidgets import (
     QAbstractItemView, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout, QFrame,
-    QGridLayout, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPushButton, QScrollArea, QSpinBox, QTabWidget,
+    QGridLayout, QHBoxLayout, QLineEdit, QMessageBox, QPushButton, QScrollArea, QSpinBox, QTabWidget,
     QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
@@ -24,7 +24,7 @@ from ..prefs import prefs
 from .mpl_canvas import PlotWidget
 from .session import Session
 from .devices_tab import DevicesPanel
-from .ui_kit import Card, KpiCard, Notice, Splitter, hint, persist_splitters
+from .ui_kit import Card, KpiCard, Notice, Splitter, hint
 
 ALL_GROUPS = "All electrodes (pooled)"
 ALL_CONC = "All concentrations"

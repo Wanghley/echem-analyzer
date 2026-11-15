@@ -14,7 +14,7 @@ from ..analyzers import Analyzer, AnalysisResult, Field
 from ..models import Curve
 from .mpl_canvas import PlotWidget
 from .session import Session, curve_run_label
-from .ui_kit import Card, CollapsibleCard, KpiCard, Notice, Splitter, hint, persist_splitters
+from .ui_kit import Card, CollapsibleCard, KpiCard, Notice, Splitter, hint
 
 
 class AnalysisTab(QWidget):

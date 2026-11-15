@@ -19,7 +19,6 @@ from .ca_analysis import analyze_ca
 from .cv_analysis import CVRun, analyze_run, group_cv_runs, summarize_stability
 from .labels import curve_run_label, curve_short_label, file_short
 from .models import KIND_CA, CAAnalysisSettings, CAResult, CVSettings, Curve, ProjectData
-from .palette import LIGHT
 from .standard_addition import DILUTION_LABELS, SIGMA_LABELS
 from .reporting import cv_cycle_table, cv_summary_rows, g, safe_name, step_table, summary_rows
 

@@ -7,8 +7,7 @@ from typing import Optional
 import numpy as np
 from PySide6.QtCore import QSignalBlocker, Qt
 from PySide6.QtWidgets import (
-    QAbstractItemView, QCheckBox, QComboBox, QDoubleSpinBox, QFormLayout, QFrame, QGridLayout, QHBoxLayout, QLabel,
-    QLineEdit, QPushButton, QScrollArea, QSpinBox, QTabWidget, QTableWidget, QTableWidgetItem,
+    QComboBox, QDoubleSpinBox, QFormLayout, QFrame, QGridLayout, QHBoxLayout, QLineEdit, QPushButton, QScrollArea, QSpinBox, QTabWidget, QTableWidget, QTableWidgetItem,
     QVBoxLayout, QWidget,
 )
 
@@ -17,8 +16,8 @@ from ..analyzers import g
 from ..cv_analysis import CVRun
 from ..models import CVSettings
 from .mpl_canvas import PlotWidget
-from .session import Session, file_short, run_label
-from .ui_kit import Card, KpiCard, Notice, Splitter, hint, persist_splitters
+from .session import Session, run_label
+from .ui_kit import Card, KpiCard, Notice, Splitter, hint
 
 C_USE, C_RUN, C_NU, C_CYC = range(4)
 
@@ -275,7 +274,6 @@ class ElectrodeTab(QWidget):
 
     def recompute(self) -> None:
         self._load_params()
-        p = theme.current()
         # --- scan-rate study
         prm = self.params()
         self.analysis, per_run = estudy.run_scan_rate(self.sr_runs.selected(), prm)

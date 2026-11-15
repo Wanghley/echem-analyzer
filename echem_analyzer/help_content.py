@@ -117,7 +117,7 @@ taken as fully dissociated, so phosphate buffers are approximate.</li>
 <li><b>Weighing.</b> Milligrams to dissolve for a given concentration, volume and molar mass.</li>
 </ul>
 """),
-    Topic("checks", "Getting started", "Import checks", f"""
+    Topic("checks", "Getting started", "Import checks", """
 <h2>Import checks</h2>
 <p>Every curve is looked over when it is loaded, before any number is computed from it. The <b>Checks</b> column of
 <b>Measurements</b> says <i>OK</i> or how many errors and warnings a curve has; hover it, or select the curve, to read them. The same

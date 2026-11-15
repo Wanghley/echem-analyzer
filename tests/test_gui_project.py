@@ -4,7 +4,6 @@ All run offscreen on temporary copies of the real data; settings and presets are
 to a temp folder so nothing touches the user's real configuration.
 """
 import shutil
-from pathlib import Path
 
 import numpy as np
 import pytest

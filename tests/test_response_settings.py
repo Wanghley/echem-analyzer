@@ -3,8 +3,7 @@ import math
 
 import pytest
 
-from echem_analyzer import analyzers
-from echem_analyzer.analyzers import ANALYZERS, ResponseSpec, settings_changed, stale_responses, upsert_responses
+from echem_analyzer.analyzers import ResponseSpec, settings_changed, stale_responses, upsert_responses
 from echem_analyzer.models import Response
 from echem_analyzer.study_report import analysis_sections
 from helpers import make_window

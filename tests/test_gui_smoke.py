@@ -13,7 +13,6 @@ from PySide6.QtCore import QSettings, Qt
 from PySide6.QtWidgets import QApplication
 
 from echem_analyzer.gui.session import Session
-from echem_analyzer.models import KIND_CA
 from echem_analyzer.reporting import analysis_dir_for
 from helpers import fill_additions, find_ca, make_window, shot
 

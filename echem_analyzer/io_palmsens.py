@@ -11,7 +11,7 @@ from typing import Iterable, Optional
 import numpy as np
 
 from . import techniques
-from .models import KIND_CA, KIND_CV, KIND_OTHER, Curve, DataFile
+from .models import KIND_CA, KIND_CV, Curve, DataFile
 
 # --------------------------------------------------------------------------- helpers
 

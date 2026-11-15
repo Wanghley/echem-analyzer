@@ -1,5 +1,4 @@
 """Resizable panels: every side panel and split can be dragged, shows a grip, and is remembered."""
-from pathlib import Path
 
 import pytest
 from PySide6.QtCore import QPoint, Qt

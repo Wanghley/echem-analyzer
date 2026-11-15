@@ -9,7 +9,7 @@ import io
 import math
 import re
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 import numpy as np
 import xlsxwriter
@@ -26,7 +26,7 @@ from .report import (
     cv_setup_rows,
 )
 from .study_report import responses_table
-from .reporting import cv_cycle_table, cv_summary_rows, g, step_table, summary_rows
+from .reporting import cv_cycle_table, cv_summary_rows, step_table, summary_rows
 
 P = LIGHT
 _BAD = re.compile(r"[\[\]:*?/\\]")
@@ -205,7 +205,6 @@ def _cv_sheets(wb, f, names: set[str], run: CVRun, s: CVSettings, report: Report
     ws.set_column(6, 16, 11)
     _dashboard_header(ws, f, f"{file_short(run.source)} · {run.title}",
                       f"Cyclic voltammetry · {len(run.cycles)} cycles", 16)
-    res = analyze_run(run, s)
     end_a = _kv(ws, f, 3, 0, cv_setup_rows(run, s), "Setup")
     end_b = _kv(ws, f, 3, 3, [(n, f"{v} {u}".strip()) for n, v, u in cv_summary_rows(run, s) if n != "Cycles analysed"],
                 "Results")

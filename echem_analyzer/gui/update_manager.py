@@ -53,7 +53,7 @@ class _Job(QObject):
             result = self._fn(self.progress.emit, self.stage.emit, self._cancel.is_set)
         except updater.Cancelled:
             self.cancelled.emit()
-        except Exception as exc:                                    # noqa: BLE001: whatever went wrong becomes a message
+        except Exception as exc:                                    # noqa: BLE001 - whatever went wrong becomes a message
             self.failed.emit(updater.describe_error(exc))
         else:
             self.succeeded.emit(result)

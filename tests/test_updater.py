@@ -317,7 +317,6 @@ def test_no_checksum_list_or_no_entry_means_no_install(tmp_path):
 
 
 def test_cancelling_stops_the_download_and_removes_the_partial_file(tmp_path):
-    r = make_release()
     asset = Asset("x.dmg", f"{BASE}/v0.6.0/x.dmg", len(PAYLOAD))
     calls = {"n": 0}
 

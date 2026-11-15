@@ -20,7 +20,7 @@ from ..reporting import cv_cycle_table, cv_summary_rows, g, write_csv
 from .mpl_canvas import PlotWidget
 from .preset_bar import PresetBar
 from .session import Session, file_short, run_label
-from .ui_kit import Card, KpiCard, Splitter, hint, persist_splitters
+from .ui_kit import Card, KpiCard, Splitter, hint
 
 STARTUP_FACTOR = 8.0          # a first sample this many times the typical |i| is a start-up transient
 HEADERS = ["Use", "Cycle", "E pa (V)", "i pa (µA)", "E pc (V)", "i pc (µA)", "E½ (V)", "ΔEp (V)",

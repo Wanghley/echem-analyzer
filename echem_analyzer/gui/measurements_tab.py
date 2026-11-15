@@ -3,11 +3,10 @@ from __future__ import annotations
 
 from typing import Optional
 
-import numpy as np
-from PySide6.QtCore import QSignalBlocker, Qt, Signal
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
-    QAbstractItemView, QComboBox, QFrame, QHBoxLayout, QLabel, QPushButton, QTableWidget, QTableWidgetItem,
+    QAbstractItemView, QComboBox, QFrame, QHBoxLayout, QPushButton, QTableWidget, QTableWidgetItem,
     QVBoxLayout, QWidget,
 )
 
@@ -15,7 +14,7 @@ from .. import dataqc, techniques, theme
 from ..models import Curve
 from .mpl_canvas import PlotWidget
 from .session import Session, curve_short_label, file_short
-from .ui_kit import Card, Notice, Splitter, hint, persist_splitters
+from .ui_kit import Card, Notice, Splitter, hint
 
 COLS = ["Technique", "Checks", "File", "Measurement", "Points", "x range", "y range", "Source"]
 POINTS_COL = 4

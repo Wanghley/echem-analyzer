@@ -20,7 +20,6 @@ saves and draws every tab without a display) -> the platform installer is made, 
 from __future__ import annotations
 
 import argparse
-import configparser
 import hashlib
 import json
 import math

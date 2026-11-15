@@ -18,7 +18,6 @@ from matplotlib.ticker import MaxNLocator
 from scipy.ndimage import uniform_filter1d
 
 from .cv_analysis import CVRun, summarize_stability, sweep_masks, window_baselines
-from .labels import file_short
 from .models import KIND_CV, CAAnalysisSettings, CAResult, CVCycleResult, CVSettings, Curve
 from .palette import Palette, mpl_rc, report_palette
 from .reporting import g, pm

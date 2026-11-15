@@ -4,11 +4,10 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Optional
 
-import numpy as np
 from PySide6.QtCore import QSignalBlocker, Qt
 from PySide6.QtWidgets import (
     QCheckBox, QFrame, QComboBox, QFileDialog, QHBoxLayout, QLabel, QMessageBox, QPushButton,
-    QTableWidget, QTableWidgetItem, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
+    QTableWidget, QTableWidgetItem, QTreeWidget, QTreeWidgetItem, QWidget,
 )
 
 from .. import plots, theme
@@ -16,7 +15,7 @@ from ..cv_analysis import analyze_cycle
 from ..models import KIND_CA, KIND_CV, CVSettings, Curve
 from ..reporting import g, write_overlay_csv
 from .mpl_canvas import PlotWidget
-from .ui_kit import Card, Splitter, hint, persist_splitters
+from .ui_kit import Card, Splitter
 from .session import Session, curve_run_label, curve_short_label, file_short
 
 SKIP_FRAC = 0.05          # leading fraction of each curve ignored for the auto-zoom only

@@ -18,9 +18,9 @@ from .. import plots, theme
 from .. import standard_addition as sa
 from ..ca_analysis import analyze_ca, sync_step_lists
 from ..models import CAAnalysisSettings, CAResult, Curve
-from ..reporting import g, pm, results_plain_text, summary_rows, write_exports
+from ..reporting import g, results_plain_text, summary_rows, write_exports
 from .mpl_canvas import PlotWidget, StepLineEditor
-from .ui_kit import Card, CollapsibleCard, KpiCard, Splitter, hint, persist_splitters
+from .ui_kit import Card, CollapsibleCard, KpiCard, Splitter, hint
 from .preset_bar import PresetBar
 from .session import DEFAULT_FIELDS, Session, curve_run_label
 
