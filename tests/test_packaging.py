@@ -11,6 +11,7 @@ import shutil
 import stat
 import struct
 import sys
+import tomllib
 import uuid
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -209,12 +210,12 @@ def test_release_workflow_builds_every_platform_and_publishes_only_on_tags():
 
 
 def test_every_action_is_pinned_to_a_major_version():
-    for name in ("ci.yml", "release.yml"):
+    for name in ("ci.yml", "release.yml", "audit.yml"):
         for s in all_steps(workflow(name)):
             if "uses" in s:
                 assert re.fullmatch(r"[\w.-]+/[\w.-]+@v\d+", s["uses"]), s["uses"]
     dep = yaml.safe_load((ROOT / ".github/dependabot.yml").read_text())
-    assert dep["updates"][0]["package-ecosystem"] == "github-actions"
+    assert [u["package-ecosystem"] for u in dep["updates"]] == ["github-actions", "uv"]      # the Python packages in uv.lock too: the installers bundle them
 
 
 def test_ci_workflow_runs_the_tests_headless():
@@ -223,6 +224,31 @@ def test_ci_workflow_runs_the_tests_headless():
     job = wf["jobs"]["test"]
     assert job["env"]["QT_QPA_PLATFORM"] == "offscreen"
     assert "uv sync --locked" in "\n".join(s.get("run", "") for s in job["steps"])
+
+
+def test_ci_runs_the_tests_on_every_platform_and_python_the_project_claims_and_lints():
+    wf = workflow("ci.yml")
+    job = wf["jobs"]["test"]
+    include = job["strategy"]["matrix"]["include"]
+    assert job["strategy"]["fail-fast"] is False
+    assert {m["os"] for m in include} == {"ubuntu-22.04", "macos-15", "windows-latest"}                  # the three desktops the installers target
+    assert {m["python"] for m in include} >= {"3.11", "3.12", "3.13"}                                     # requires-python is >=3.11,<3.14
+    meta = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    assert meta["project"]["requires-python"] == ">=3.11,<3.14"
+    assert (ROOT / ".python-version").read_text().strip() in {m["python"] for m in include}
+    steps = job["steps"]
+    assert any(s.get("with", {}).get("python-version") == "${{ matrix.python }}" for s in steps if str(s.get("uses", "")).startswith("astral-sh/setup-uv"))
+    assert any("apt-get" in s.get("run", "") and s.get("if") == "runner.os == 'Linux'" for s in steps)      # Qt libraries only where they are needed
+    assert "--cov" in "\n".join(s.get("run", "") for s in steps)                                           # coverage is reported
+    assert "uv run ruff check" in "\n".join(s.get("run", "") for s in wf["jobs"]["lint"]["steps"])
+    assert {"ruff", "pytest-cov"} <= {re.split(r"[<>=~! ]", d)[0] for d in meta["dependency-groups"]["dev"]}
+
+
+def test_the_dependencies_are_audited_every_month():
+    wf = workflow("audit.yml")
+    assert "schedule" in wf["on"] and "workflow_dispatch" in wf["on"] and wf["permissions"] == {"contents": "read"}
+    run_text = "\n".join(s.get("run", "") for s in all_steps(wf))
+    assert "uv export --locked --no-dev" in run_text and "pip-audit" in run_text                           # what is audited is what is locked and shipped
 
 
 # ===================================================================== the program itself

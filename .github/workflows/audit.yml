@@ -1,0 +1,24 @@
+name: Dependency audit
+
+# Looks the locked dependencies up in the public vulnerability databases once a month, so a known problem in a library that the
+# installers bundle is seen even when nobody is changing the code.
+on:
+  schedule:
+    - cron: "17 6 3 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: pip-audit
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Export what the app ships
+        run: uv export --locked --no-dev --no-hashes --no-emit-project -o requirements.txt
+      - name: Audit
+        run: uvx pip-audit -r requirements.txt --no-deps --disable-pip

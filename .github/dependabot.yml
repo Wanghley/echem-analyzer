@@ -5,3 +5,11 @@ updates:
     directory: "/"
     schedule:
       interval: "monthly"
+  # keeps the Python packages in uv.lock current: the installers bundle them, so an outdated one ships to every user
+  - package-ecosystem: "uv"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    groups:
+      python-packages:
+        patterns: ["*"]

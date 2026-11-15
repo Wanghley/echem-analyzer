@@ -13,10 +13,33 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
-    name: Tests
+  lint:
+    name: Lint
     runs-on: ubuntu-22.04
-    timeout-minutes: 30
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Install (fails if uv.lock is out of date)
+        run: uv sync --locked
+      - name: Ruff (syntax errors, unused imports and variables, a few real-bug rules)
+        run: uv run ruff check echem_analyzer tests packaging scripts
+
+  test:
+    name: Tests (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false                    # one platform failing must not hide what the others say
+      matrix:
+        include:
+          - { os: ubuntu-22.04, python: "3.12" }     # the version in .python-version, and the one that reports coverage
+          - { os: macos-15, python: "3.12" }         # Apple silicon: the macOS-only update and disk-image tests run here
+          - { os: windows-latest, python: "3.12" }
+          - { os: ubuntu-22.04, python: "3.11" }     # the oldest and newest Python the project claims to support
+          - { os: ubuntu-22.04, python: "3.13" }
     env:
       QT_QPA_PLATFORM: offscreen          # the GUI tests run without a display
     steps:
@@ -24,9 +47,20 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
+          python-version: ${{ matrix.python }}
       - name: Qt system libraries
+        if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libdbus-1-3 libfontconfig1 libglib2.0-0
       - name: Install (fails if uv.lock is out of date)
         run: uv sync --locked
       - name: Run the tests
+        if: ${{ !(matrix.os == 'ubuntu-22.04' && matrix.python == '3.12') }}
         run: uv run pytest -q
+      - name: Run the tests with coverage
+        if: ${{ matrix.os == 'ubuntu-22.04' && matrix.python == '3.12' }}
+        run: uv run pytest -q --cov --cov-report=term --cov-report=xml
+      - name: Coverage summary
+        if: ${{ matrix.os == 'ubuntu-22.04' && matrix.python == '3.12' }}
+        run: |
+          echo "### Coverage" >> "$GITHUB_STEP_SUMMARY"
+          uv run coverage report --format=markdown --skip-covered --sort=cover >> "$GITHUB_STEP_SUMMARY"

@@ -25,7 +25,9 @@ Funding = "https://buymeacoffee.com/wanghley"
 dev = [
     "openpyxl>=3.1",
     "pytest>=8",
+    "pytest-cov>=7.1.0",
     "pyyaml>=6",                # the workflow files are checked by a test
+    "ruff>=0.17.5",
 ]
 # only needed to build the installers (see packaging/): `uv sync --group build`
 build = [
@@ -44,3 +46,19 @@ packages = ["echem_analyzer"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py311"
+extend-exclude = [".claude"]
+
+[tool.ruff.lint]
+# What is checked is what is clean today, so that a new problem fails CI: syntax errors, pyflakes (unused imports and variables,
+# undefined names) and a few rules that point at real bugs (mutable default arguments, comparisons to None / True, bare type checks).
+select = ["E9", "F", "B006", "B011", "E711", "E712", "E721", "W605"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["F811"]       # a fixture imported from another test module is redefined as the argument of a test: that is how pytest works
+
+[tool.coverage.run]
+source = ["echem_analyzer"]
+branch = true
