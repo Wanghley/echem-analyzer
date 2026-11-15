@@ -5,6 +5,26 @@ uses [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`, tagged `vM
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-11-15
+
+Numbers you can trust: seven places where two numbers the app showed could disagree are fixed, a calibration is judged more carefully, and the app leaves a trace when something goes wrong.
+Because these are corrections, **some results change** (the first section says which), and a project saved by an earlier version still opens (this is now tested with a file from each release).
+
+### Numbers that may change
+
+A study you already have can give different numbers after updating. In each of these cases the new number is the one that is consistent with the rest of the report.
+
+- **Sample concentrations**, when the top standards of a calibration saturate and *Use only the linear range* is on (the default). Samples are now read off the line that gives the sensitivity you report,
+  and marked *extrapolated* beyond its range. In a test case a 30 µA sample read 56 µM before and 15 µM now. Samples inside a straight calibration are unchanged.
+- **The model that "Automatic" picks** for a calibration with few standards: a straight line is kept unless a curve is clearly better (a curve was chosen for 40 % of simulated 6-point straight-line calibrations before, 8 % now).
+- **Detection and quantification limits** in the study report, the variant comparison and the datasheet: they use the factor stored in the project, not the one in this computer's Settings. LOQ is 10σ/S whatever
+  the LOD factor (it was 10/3 of the LOD factor in the Study tab, so 11σ/S with 3.3). New standard-addition analyses start from 3σ/S instead of 3.3σ/S; analyses you have saved keep theirs.
+- **Numbers added with "Add all of this technique"** for measurements you had not opened: they now use the settings shown on screen instead of the defaults.
+- **Spike recovery**, only where you set the new *unspiked* role on a response. Otherwise recovery is as before.
+- Not numbers, but you will see them: new installs use the colour-blind-safe plot palette (a palette chosen in Settings is kept), and saved figures are always the light print version.
+
+For a clean, linear calibration nothing changes: the study numbers of projects written by 0.4.0, 0.5.0, 0.5.1, 0.5.2 and 0.6.0 are identical before and after.
+
 ### Added
 - **Ctrl/⌘ + 1 … 7 go to the tabs** (also in the View menu), and **Export data package** is in the toolbar's Export menu with the other exports.
 - **Old projects are tested.** A project written by 0.4.0, 0.5.0, 0.5.1, 0.5.2 and 0.6.0 (made by each release's own code) is opened by the test suite with everything checked: the data,
@@ -221,7 +241,8 @@ First tagged release: the platform for sensor electrochemistry beyond standard a
 - 0.2: multi-cycle CV analysis, saveable projects and named presets.
 - 0.1: chronoamperometry standard addition with LOD and LOQ, and comparison of runs.
 
-[Unreleased]: https://github.com/Wanghley/echem-analyzer/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/Wanghley/echem-analyzer/compare/v0.6.1...HEAD
+[0.6.1]: https://github.com/Wanghley/echem-analyzer/releases/tag/v0.6.1
 [0.6.0]: https://github.com/Wanghley/echem-analyzer/releases/tag/v0.6.0
 [0.5.2]: https://github.com/Wanghley/echem-analyzer/releases/tag/v0.5.2
 [0.5.1]: https://github.com/Wanghley/echem-analyzer/releases/tag/v0.5.1

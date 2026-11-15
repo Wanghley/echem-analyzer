@@ -59,8 +59,10 @@ def test_the_study_and_the_report_work_on_an_old_project(path):
     cal = study.calibrations[0]
     assert not study.errors and cal.ok and cal.sensitivity == pytest.approx(0.8, rel=1e-6) and cal.lod > 0
     assert cal.samples and cal.samples[0].conc == pytest.approx(9.5, rel=1e-6)
-    assert all(r.params is None for r in data.responses)                                          # written before rows kept their analysis settings
-    assert stale_responses(data.responses, data.extras["analysis_params"]) == []                  # no snapshot: nothing can be called out of date
+    kept = [r for r in data.responses if r.params is not None]
+    wrote_snapshots = tuple(map(int, version_of(path).split("."))) >= (0, 6, 1)                  # 0.6.1 is the first release whose rows keep their analysis settings
+    assert len(kept) == (6 if wrote_snapshots else 0)                                            # the six analysed peaks; the typed-in spike row never has any
+    assert stale_responses(data.responses, data.extras["analysis_params"]) == []                  # no snapshot, or one that still matches: nothing is out of date
     report = build_report(data)
     titles = [sec.title for sec in report.sections]
     assert "Sensor study" in titles and any(t.startswith("Calibration") for t in titles) and len(titles) >= 10

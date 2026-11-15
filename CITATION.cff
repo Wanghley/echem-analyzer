@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use Echem Analyzer in work you publish or share, the license requires you to cite it. Please cite the version you used."
 title: "Echem Analyzer"
 type: software
-version: "0.6.0"
-date-released: "2026-11-14"
+version: "0.6.1"
+date-released: "2026-11-15"
 authors:
   - family-names: "Soares Martins"
     given-names: "Wanghley"
