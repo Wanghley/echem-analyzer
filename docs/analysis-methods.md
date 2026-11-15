@@ -148,7 +148,7 @@ cautious heuristics that say *look at this*, never *this is wrong*:
   materially different slopes on real data.**
 * **Fit:** `y = a + b·x`, baseline point included or not (or both, side by side). `x₀ = −a/b`, **C_x = |x₀|**, **C_sample = C_x·V₀/V_sample**, with the
   95 % interval `t(0.975, N−2)·s_x0`, `s_x0 = (s_y/|b|)·√(1/N + ȳ²/(b²·Sxx))`, and the **suitability** `b·√Sxx/s_y` (flagged below 12 by default).
-* **LOD = 3.3σ/|b|, LOQ = 10σ/|b|** (factors adjustable); σ from the residual s(y/x) (default), the baseline noise or the SD of blank
+* **LOD = kσ/|b|, LOQ = 10σ/|b|** (k starts from the LOD factor in Settings, 3 by default; both factors adjustable); σ from the residual s(y/x) (default), the baseline noise or the SD of blank
   replicates, all three always listed.
 * **Warnings** (never blocking): zero background, sample volume above V₀, dilution off or double, an implausible result for the stock unit,
   patterned residuals, failed suitability, baseline-noise LOD far below the s(y/x) LOD, a point count that does not match the additions,

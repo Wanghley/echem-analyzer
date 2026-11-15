@@ -88,12 +88,18 @@ def mean_ci(values: Sequence[float], level: float = 0.95) -> tuple[float, float,
     return mean, sd, mean - half, mean + half
 
 
-def _linear(responses: Sequence[Response], quantity: str, condition: str, conc_unit: str, group: Optional[str] = None) -> sa.CalibrationStudy:
-    return sa.run_calibration(responses, sa.CalibrationOptions(quantity=quantity, condition=condition, group=group, model="linear", conc_unit=conc_unit))
+def _linear(responses: Sequence[Response], quantity: str, condition: str, conc_unit: str, group: Optional[str] = None,
+            k_lod: Optional[float] = None, k_loq: Optional[float] = None) -> sa.CalibrationStudy:
+    default = sa.CalibrationOptions()
+    return sa.run_calibration(responses, sa.CalibrationOptions(quantity=quantity, condition=condition, group=group, model="linear", conc_unit=conc_unit,
+                                                                k_lod=default.k_lod if k_lod is None else k_lod,
+                                                                k_loq=default.k_loq if k_loq is None else k_loq))
 
 
 def compare_variants(responses: Sequence[Response], devices: dict[str, Device], quantity: str, condition: str = "analyte",
-                     rules: Sequence[acc.Rule] = (), conc_unit: str = "") -> Comparison:
+                     rules: Sequence[acc.Rule] = (), conc_unit: str = "", k_lod: Optional[float] = None,
+                     k_loq: Optional[float] = None) -> Comparison:
+    """Compare the variants' electrodes.  ``k_lod`` / ``k_loq`` are the detection and quantification factors (see :func:`study_analysis.lod_factors`)."""
     out = Comparison(quantity=quantity, condition=condition)
     devs = sync(devices, responses)
     by_variant: dict[str, list[str]] = {}
@@ -107,7 +113,7 @@ def compare_variants(responses: Sequence[Response], devices: dict[str, Device], 
         row = VariantRow(variant=variant, devices=ids)
         sens = []
         for dev in ids:
-            cs = _linear(sub, quantity, condition, conc_unit, dev)
+            cs = _linear(sub, quantity, condition, conc_unit, dev, k_lod, k_loq)
             dm = DeviceMetrics(dev, variant)
             if cs.ok:
                 dm.sensitivity, dm.lod, dm.r2, dm.n_points = cs.sensitivity, cs.lod, cs.fit.r2, len(cs.x)
@@ -118,7 +124,7 @@ def compare_variants(responses: Sequence[Response], devices: dict[str, Device], 
         row.sens_mean, row.sens_sd, row.sens_lo, row.sens_hi = mean_ci(sens)
         if len(sens) > 1 and row.sens_mean:
             row.sens_rsd = abs(row.sens_sd / row.sens_mean) * 100.0
-        pooled = _linear(sub, quantity, condition, conc_unit)
+        pooled = _linear(sub, quantity, condition, conc_unit, None, k_lod, k_loq)
         if pooled.ok:
             row.pooled_sensitivity, row.pooled_lod, row.pooled_r2 = pooled.sensitivity, pooled.lod, pooled.fit.r2
             if pooled.fom is not None and pooled.fom.n_range:

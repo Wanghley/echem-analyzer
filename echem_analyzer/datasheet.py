@@ -71,7 +71,8 @@ def build(data: ProjectData, quantity: str, condition: str = "analyte", variant_
     responses = list(data.responses)
     devices = dv.sync(dv.load(data.extras), responses)
     rules = acc.load(data.extras)
-    cmp_ = vr.compare_variants(responses, devices, quantity, condition, rules, conc_unit)
+    k_lod, k_loq = sa.lod_factors((data.extras.get("study") or {}).get("calibration"))        # the factors the project was analysed with
+    cmp_ = vr.compare_variants(responses, devices, quantity, condition, rules, conc_unit, k_lod, k_loq)
     rows = [r for r in cmp_.rows if variant_names is None or r.variant in variant_names]
     if not rows or not cmp_.ok:
         raise ValueError("Nothing to put on a datasheet: " + (cmp_.warnings[0] if cmp_.warnings else f"no variant named {variant_names}."))
@@ -82,7 +83,8 @@ def build(data: ProjectData, quantity: str, condition: str = "analyte", variant_
         sec.blocks.append(KeyValueBlock(_fabrication_rows(members), "How it was made"))
         sec.blocks.append(KeyValueBlock(_merits_rows(row, cmp_), "Performance"))
         subset = [r for r in responses if r.group in row.devices]
-        cs = sa.run_calibration(subset, sa.CalibrationOptions(quantity=quantity, condition=condition, model="linear", conc_unit=cmp_.conc_unit))
+        cs = sa.run_calibration(subset, sa.CalibrationOptions(quantity=quantity, condition=condition, model="linear", conc_unit=cmp_.conc_unit,
+                                                              k_lod=k_lod, k_loq=k_loq))
         if cs.ok:
             png = plots.render_png(lambda fig, p, cs=cs: plots.study_calibration(fig, cs, p), (6.4, 3.2))
             sec.blocks.append(FigureBlock(f"datasheet/{i}_calibration.png", f"Calibration of the {row.variant} electrodes (all standards pooled)",
@@ -92,7 +94,7 @@ def build(data: ProjectData, quantity: str, condition: str = "analyte", variant_
         if concs:
             cond.append(f"standards from {_g(concs[0], 3)} to {_g(concs[-1], 3)} {cmp_.conc_unit} ({len(concs)} levels)")
         sec.blocks.append(NoteBlock("Measured as " + "; ".join(cond) + ". Sensitivity is the slope of a straight-line calibration; the detection limit is "
-                                    f"kσ/S with k = {sa.CalibrationOptions().k_lod:g}, σ from the blank or the fit residuals. The between-electrode "
+                                    f"kσ/S with k = {k_lod:g}, σ from the blank or the fit residuals. The between-electrode "
                                     "spread and the yield describe the electrodes made, not a single one."))
         if cs.ok and cs.warnings:                    # one line: the plot rings flagged standards, and a page has little room
             more = f" (and {len(cs.warnings) - 1} more in the study report)" if len(cs.warnings) > 1 else ""

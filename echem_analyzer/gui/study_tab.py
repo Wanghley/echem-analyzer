@@ -462,7 +462,12 @@ class CalibrationPanel(_Panel):
         self.k_lod.setRange(1, 10)
         self.k_lod.setDecimals(1)
         self.k_lod.setValue(float(prefs.get("lod_k")))
-        self.k_lod.setToolTip("LOD = k·σ/S (3 = IUPAC-style, 3.3 = ICH); LOQ uses 10.")
+        self.k_lod.setToolTip("LOD = k·σ/S (3 = IUPAC-style, 3.3 = ICH). New analyses start from the value in Settings; the project keeps the one you set here.")
+        self.k_loq = QDoubleSpinBox()
+        self.k_loq.setRange(1, 30)
+        self.k_loq.setDecimals(1)
+        self.k_loq.setValue(10.0)
+        self.k_loq.setToolTip("LOQ = k·σ/S; 10 is the usual choice, whatever the LOD factor.")
         self.restrict = QCheckBox("Use only the linear range for S, LOD, LOQ")
         self.restrict.setChecked(True)
         self.ise = QCheckBox("Ion-selective electrode (potentiometric)")
@@ -497,7 +502,7 @@ class CalibrationPanel(_Panel):
         for label, w in (("Quantity", self.quantity), ("Condition", self.condition), ("Electrode", self.group), ("Time", self.time),
                          ("Response as", self.normalise), ("Model", self.model),
                          ("Concentration unit", self.unit), ("x axis", self.xscale), ("σ for LOD / LOQ", self.sigma),
-                         ("LOD factor k", self.k_lod)):
+                         ("LOD factor k", self.k_lod), ("LOQ factor k", self.k_loq)):
             self.form.addRow(label, w)
         self.form.addRow(self.restrict)
         self.form.addRow("Linear range R² ≥", self.r2)
@@ -509,7 +514,7 @@ class CalibrationPanel(_Panel):
         for w in (self.quantity, self.condition, self.group, self.time, self.model, self.unit, self.xscale, self.sigma, self.normalise):
             w.currentIndexChanged.connect(self._changed)
         self.quantity.currentIndexChanged.connect(self._refill_dependent)
-        for w in (self.k_lod, self.r2, self.dev):
+        for w in (self.k_lod, self.k_loq, self.r2, self.dev):
             w.setKeyboardTracking(False)
             w.valueChanged.connect(self._changed)
         self.restrict.toggled.connect(self._changed)
@@ -537,7 +542,7 @@ class CalibrationPanel(_Panel):
             model=self.model.currentData(), normalise=self.normalise.currentData(), potentiometric=self.ise.isChecked(), z=self.z.value() or 1,
             temp_c=self.temp.value(), ionic_strength=self.ionic.value(),
             conc_unit=self.unit.currentData() or "", sigma_from=self.sigma.currentData(), k_lod=self.k_lod.value(),
-            k_loq=self.k_lod.value() * 10 / 3, restrict_range=self.restrict.isChecked(), r2_min=self.r2.value(),
+            k_loq=self.k_loq.value(), restrict_range=self.restrict.isChecked(), r2_min=self.r2.value(),
             dev_max=self.dev.value() / 100.0)
 
     def _refill_dependent(self) -> None:
@@ -563,7 +568,7 @@ class CalibrationPanel(_Panel):
             if i >= 0:
                 with QSignalBlocker(cb):
                     cb.setCurrentIndex(i)
-        for w, key, scale in ((self.k_lod, "k_lod", 1.0), (self.r2, "r2_min", 1.0), (self.dev, "dev_max", 100.0)):
+        for w, key, scale in ((self.k_lod, "k_lod", 1.0), (self.k_loq, "k_loq", 1.0), (self.r2, "r2_min", 1.0), (self.dev, "dev_max", 100.0)):
             if key in st:
                 with QSignalBlocker(w):
                     w.setValue(float(st[key]) * scale)
@@ -588,7 +593,7 @@ class CalibrationPanel(_Panel):
         on = self.ise.isChecked()
         for w in (self.z, self.temp, self.ionic):
             self.form.setRowVisible(w, on)
-        for w in (self.model, self.sigma, self.k_lod, self.restrict, self.r2, self.dev, self.xscale):
+        for w in (self.model, self.sigma, self.k_lod, self.k_loq, self.restrict, self.r2, self.dev, self.xscale):
             self.form.setRowVisible(w, not on)
 
     def recompute(self) -> None:
@@ -939,8 +944,9 @@ class VariantsPanel(_Panel):
         devs = dv.sync(dv.load(self.session.extras), self.session.responses)
         self.comparison = self.trend = None
         if q:
+            k_lod, k_loq = sa.lod_factors(self.session.extras.get("study", {}).get("calibration"))
             self.comparison = vr.compare_variants(self.session.responses, devs, q, self.condition.currentText() or "analyte",
-                                                  acc.load(self.session.extras))
+                                                  acc.load(self.session.extras), "", k_lod, k_loq)
             if self.param.currentIndex() > 0:
                 self.trend = vr.trend(self.comparison, devs, self.param.currentText(), self.metric.currentData())
         plots.study_variants(self.plot.fig, self.comparison, self.trend, theme.current(), self.metric.currentData())

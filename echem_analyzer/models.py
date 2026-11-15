@@ -58,6 +58,12 @@ class DataFile:
         return [c for c in self.curves if c.kind == kind]
 
 
+def _settings_lod_k() -> float:
+    """The LOD factor chosen in Settings, the default of every new analysis (a saved analysis keeps the factor it was made with)."""
+    from .prefs import prefs                       # here, not at the top: prefs imports presets, which imports this module
+    return float(prefs.get("lod_k"))
+
+
 @dataclass
 class CAAnalysisSettings:
     """Everything the user can tweak for one CA run (serialisable to JSON)."""
@@ -94,7 +100,7 @@ class CAAnalysisSettings:
     sigma_source: str = "fit"          # "fit" (s(y/x)) | "baseline" (noise of one trace) | "blank" (SD of replicates)
     baseline_window: float = 10.0      # s before first step used for the baseline noise
     blank_replicates: list[float] = field(default_factory=list)   # µA: blank replicate currents (SD = σ_blank)
-    lod_k: float = 3.3                 # LOD = lod_k·σ/|b|
+    lod_k: float = field(default_factory=lambda: _settings_lod_k())   # LOD = lod_k·σ/|b|; new analyses start from Settings
     loq_k: float = 10.0                # LOQ = loq_k·σ/|b|
     suitability_min: float = 12.0      # b·√Sxx / s(y) below this: the extrapolation is not trustworthy
     plausible_max: float = 0.0         # largest believable sample concentration in the stock's unit; 0 = no check

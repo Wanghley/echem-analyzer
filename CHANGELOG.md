@@ -12,6 +12,11 @@ uses [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`, tagged `vM
   in the macOS disk image, the Windows zip (and shown by the installer) and the Debian package.
 
 ### Fixed
+- **One LOD factor, and a project keeps its own.** A standard-addition analysis started from 3.3σ/S while the sensor study used 3σ/S, and the study report, the variant
+  comparison and the datasheet took the factor from *this computer's* Settings (or ignored it), so the same project could report different detection limits on two
+  computers, or on one datasheet and one report. The factor in *Settings ▸ Analysis* (3 by default) is now the starting value of every new analysis, a project stores the
+  factor it was analysed with and uses it for every quantity, the variant comparison and the datasheet, and the datasheet says which factor it used. The LOQ factor is its own
+  setting (10 by default) instead of 10/3 of the LOD factor. *New standard-addition analyses start from 3σ/S instead of 3.3σ/S; saved ones keep what they stored.*
 - **The report can no longer disagree with the study table.** A number sent to the study kept its value, but the report re-ran the analysis with whatever settings
   the measurement had *now*, so changing a window or baseline after sending gave a report whose figure and settings did not match the number in the table. Each number
   now keeps the settings it was computed with and the report uses them. If settings change afterwards, the rows are marked ↻ in the Responses table and

@@ -106,7 +106,7 @@ def test_legacy_projects_with_both_switches_on_keep_one_correction():
     assert CAAnalysisSettings.from_dict({"dilution_conc": False, "dilution_signal": True}).dilution_mode == "signal"
     assert CAAnalysisSettings.from_dict({"dilution_conc": False, "dilution_signal": False}).dilution_mode == "none"
     assert CAAnalysisSettings.from_dict({}).dilution_mode == "concentration"
-    assert CAAnalysisSettings().sigma_source == "fit" and CAAnalysisSettings().lod_k == 3.3 and CAAnalysisSettings().suitability_min == 12.0
+    assert CAAnalysisSettings().sigma_source == "fit" and CAAnalysisSettings().lod_k == 3.0 and CAAnalysisSettings().suitability_min == 12.0
 
 
 # ===================================================================== statistics
@@ -151,7 +151,7 @@ def test_three_sigma_sources_and_the_lod_factor():
     assert r.sigmas["blank"] == pytest.approx(np.std(s.blank_replicates, ddof=1))
     assert r.sigma_used == "fit" and r.sigma == pytest.approx(r.fit.s_yx)             # the default is s(y/x)
     for key in ("fit", "baseline", "blank"):
-        assert r.lods[key] == pytest.approx(3.3 * r.sigmas[key] / b) and r.loqs[key] == pytest.approx(10 * r.sigmas[key] / b)
+        assert r.lods[key] == pytest.approx(3.0 * r.sigmas[key] / b) and r.loqs[key] == pytest.approx(10 * r.sigmas[key] / b)
     assert r.lod == pytest.approx(r.lods["fit"])
     for source in ("baseline", "blank"):
         s.sigma_source = source
@@ -335,6 +335,6 @@ def test_invalid_preset_values_are_ignored_and_old_presets_still_load():
     s = CAAnalysisSettings()
     bad = {"dilution_mode": "both", "bkg_unit": "A", "v0_unit": "L", "sigma_source": "magic", "blank_replicates": "x", "lod_k": "three"}
     assert set(presets.apply_ca_preset(s, bad)) == set(bad)
-    assert s.dilution_mode == "concentration" and s.sigma_source == "fit" and s.lod_k == 3.3
+    assert s.dilution_mode == "concentration" and s.sigma_source == "fit" and s.lod_k == 3.0
     old = {"stock_conc": 2.0, "dilution_conc": False, "dilution_signal": True, "sigma_source": "baseline"}
     assert presets.apply_ca_preset(s, old) == [] and s.dilution_mode == "signal" and s.sigma_source == "baseline"

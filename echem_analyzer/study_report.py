@@ -89,9 +89,8 @@ def _clean_option(name: str, value, default):
 
 def _calibration_options(quantity: str, condition: str, stored: dict) -> sa.CalibrationOptions:
     same = stored.get("quantity") == quantity
-    from .prefs import prefs
-    k = float(prefs.get("lod_k"))                              # the LOD factor chosen in Settings (LOQ keeps the 10/3 ratio)
-    base = sa.CalibrationOptions(quantity=quantity, condition=condition, k_lod=k, k_loq=k * 10.0 / 3.0)
+    k_lod, k_loq = sa.lod_factors(stored)                      # the project's factors for every quantity, else the ones chosen in Settings
+    base = sa.CalibrationOptions(quantity=quantity, condition=condition, k_lod=k_lod, k_loq=k_loq)
     kw = {}
     for f in fields(sa.CalibrationOptions):
         if f.name in ("quantity", "condition"):

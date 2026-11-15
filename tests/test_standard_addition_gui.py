@@ -59,7 +59,7 @@ def test_results_panel_gives_units_on_every_value_and_all_three_sigmas(tab):
     win, ca = tab
     t = text(ca)
     for needle in ("Slope b = sensitivity", "µA/mM", "Intercept a", "R²", "s(y/x)", "Suitability", "minimum 12",
-                   "LOD = 3.3σ/S", "LOQ = 10σ/S", "x-intercept x₀", "C_x = |x₀| in the cell", "mM (95 % CI)",
+                   "LOD = 3σ/S", "LOQ = 10σ/S", "x-intercept x₀", "C_x = |x₀| in the cell", "mM (95 % CI)",
                    "C_sample = C_x·V₀/V_sample", "residual s(y/x)", "baseline noise", "blank replicates", "Points in fit (N)"):
         assert needle in t, needle
     assert ca.kpi_cx.sub.text().endswith("mM (95 % CI)") and ca._binds["dilution_mode"].itemText(1) == "Signal scaling" and "LOQ" in ca.kpi_lod.sub.text()
@@ -155,5 +155,5 @@ def test_report_setup_lists_the_new_inputs(tab):
     from echem_analyzer.report import ca_setup_rows
     rows = dict(ca_setup_rows(ca.s, len(ca.result.step_times)))
     assert rows["Dilution correction"] == sa.DILUTION_LABELS["concentration"] and rows["σ for LOD/LOQ"] == "residual s(y/x)"
-    assert rows["LOD / LOQ factors"] == "3.3σ/S and 10σ/S" and rows["Suitability threshold"] == "12"
+    assert rows["LOD / LOQ factors"] == "3σ/S and 10σ/S" and rows["Suitability threshold"] == "12"
     assert "Dilution-corrected conc." not in rows and "Signal scaled for dilution" not in rows

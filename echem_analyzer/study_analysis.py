@@ -28,6 +28,21 @@ def cal_g(value: float, digits: int = 4) -> str:
     return "—" if value is None or not math.isfinite(value) else f"{value:.{digits}g}"
 
 
+def lod_factors(stored: Optional[dict] = None) -> tuple[float, float]:
+    """(k_lod, k_loq): the factors stored in the project's calibration settings, else the one chosen in Settings (and 10 for the LOQ).
+
+    A project keeps the factor it was analysed with, for every quantity in it, so it reports the same detection limit on any computer.
+    """
+    from .prefs import prefs
+    stored = stored if isinstance(stored, dict) else {}
+
+    def pick(key: str, default: float) -> float:
+        v = stored.get(key)
+        return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and 1.0 <= v <= 30.0 else default
+
+    return pick("k_lod", float(prefs.get("lod_k"))), pick("k_loq", 10.0)
+
+
 def conc_to(value: float, frm: str, to: str) -> float:
     try:
         return value * CONC_FACTORS[frm] / CONC_FACTORS[to]

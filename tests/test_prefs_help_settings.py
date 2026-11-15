@@ -130,7 +130,7 @@ def test_study_and_response_defaults_come_from_the_preferences():
     prefs.set("lod_k", 3.3)
     prefs.set("conc_unit", "nM")
     o = _calibration_options("Peak height", "analyte", {})
-    assert o.k_lod == 3.3 and o.k_loq == pytest.approx(11.0)
+    assert o.k_lod == 3.3 and o.k_loq == 10.0                   # the LOQ factor is its own setting, not 10/3 of k
     assert _calibration_options("Peak height", "analyte", {"quantity": "Peak height", "k_lod": 2.0}).k_lod == 2.0   # stored wins
     c = Curve(kind="DPV", title="DPV i vs E", x=np.arange(3.0), y=np.arange(3.0), x_unit="V", y_unit="µA", meta={"run_title": "scan"}, uid="u")
     rows = []

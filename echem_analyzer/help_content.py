@@ -181,7 +181,7 @@ using both would correct the dilution twice. With the additions above about 2 % 
 <b>C<sub>sample</sub> = C<sub>x</sub>·V<sub>0</sub>/V<sub>sample</sub></b>.</li>
 <li><b>Uncertainty:</b> s<sub>x0</sub> = (s<sub>y</sub>/|b|)·√(1/N + ȳ²/(b²·S<sub>xx</sub>)); the 95 % interval is t(0.975, N−2)·s<sub>x0</sub>, scaled by V<sub>0</sub>/V<sub>sample</sub> for C<sub>sample</sub>.</li>
 <li><b>Suitability</b> b·√S<sub>xx</sub>/s<sub>y</sub> (flagged below your threshold, default 12): how firmly the points pin down the extrapolation.</li>
-<li><b>LOD = 3.3σ/|b|</b>, <b>LOQ = 10σ/|b|</b> (both factors are adjustable). σ comes from the <i>residual s(y/x)</i> (default), the <i>baseline noise</i> of the trace,
+<li><b>LOD = kσ/|b|</b>, <b>LOQ = 10σ/|b|</b> (k starts from <i>Settings ▸ Analysis</i>: 3 by default, 3.3 in ICH style; both factors can be changed here). σ comes from the <i>residual s(y/x)</i> (default), the <i>baseline noise</i> of the trace,
 or the <i>SD of blank replicates</i>; all three, with their LODs, are always listed.</li>
 <li>Include or exclude the baseline (zero-addition) point, or tick <i>Also show the result with the baseline point switched</i> to see both.</li>
 </ul>
@@ -289,7 +289,7 @@ settings of an analysis afterwards, its rows are marked <b>↻</b> and still hol
 <li><b>Models:</b> linear, log-linear (Nernstian), Michaelis–Menten / Langmuir, Hill. “Automatic” picks the lowest AICc (on the same standards, and the simpler model when two are within 2); all are shown with R²,
 adjusted R², RMSE, AICc, ΔAICc and the Akaike weight so you can see how close the call was.</li>
 <li><b>Sensitivity</b> S = slope (response per concentration unit; per decade for log-linear; initial slope y<sub>max</sub>/K for Michaelis–Menten).</li>
-<li><b>LOD</b> = k·σ/S (k = 3 by default, 3.3 in ICH style; set in <i>Settings ▸ Analysis</i>), <b>LOQ</b> = 10σ/S. σ is the standard deviation of blank
+<li><b>LOD</b> = k·σ/S (k = 3 by default, 3.3 in ICH style; set in <i>Settings ▸ Analysis</i>, and the project keeps the factor it was analysed with), <b>LOQ</b> = 10σ/S (its own factor). σ is the standard deviation of blank
 replicates when there are any, otherwise of the fit residuals. Blank replicates are far better: residual-based limits flatter a good fit.</li>
 <li><b>Linear range:</b> the widest run of levels with R² ≥ 0.99 and each point within 10 % of the line (both adjustable). “Use only the linear range” makes S, LOD, LOQ, the drawn line and the
 <b>samples</b> all come from the line fitted to that range; a sample that reads outside it is marked <i>extrapolated</i>.</li>
