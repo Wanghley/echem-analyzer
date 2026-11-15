@@ -55,7 +55,8 @@ in the table if it is wrong.</li>
 <li><b>Analyse.</b> Pick a measurement in <b>Analysis</b> (or <b>Standard addition</b> / <b>Voltammetry</b> for CA and CV runs) and
 read the headline numbers and the plot. Settings are declared per analysis and remembered per measurement.</li>
 <li><b>Send to the study.</b> <i>Add to study</i> puts the numbers that matter (peak height, Rct, a plateau…) in the
-<b>Sensor study</b> table. Give each row a concentration, a condition (analyte / interferent), an electrode name, a time and a role.</li>
+<b>Sensor study</b> table. <i>Add all of this technique</i> does the same for every measurement of that technique, with the settings you tuned on the open one
+(it asks first if some measurements have settings of their own). Give each row a concentration, a condition (analyte / interferent), an electrode name, a time and a role.</li>
 <li><b>Read the study:</b> calibration with LOD / LOQ and linear range, reproducibility between electrodes, stability over
 time, selectivity and spike recovery.</li>
 <li><b>Save and export.</b> A project (<code>.echemproj</code>) keeps data, settings and plots in one file; export a PDF report

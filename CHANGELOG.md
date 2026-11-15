@@ -12,6 +12,10 @@ uses [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`, tagged `vM
   in the macOS disk image, the Windows zip (and shown by the installer) and the Debian package.
 
 ### Fixed
+- **"Add all of this technique" now uses the settings you tuned.** It ran the analysis on every other measurement with *that measurement's* settings, which for any
+  measurement you had not opened are the defaults, so tuning a window or baseline on one DPV and adding all of them silently gave the others different
+  numbers (and a report that re-ran them with the same defaults). The settings on screen are now applied to all of them and remembered for each. If some measurements
+  have settings of their own, it asks whether to replace them or keep them.
 - **Samples are now read off the same line as the reported sensitivity.** With *Use only the linear range* on (the default), the sensitivity, LOD and LOQ came from
   the linear range but samples were read off a line through *every* standard. When the top standards saturate, that line bends, so a sample's concentration did
   not match the sensitivity you reported (in a test with a 2 µA/µM line that saturates above 20 µM, a 30 µA sample read 56 µM instead of 15 µM). Now one line,

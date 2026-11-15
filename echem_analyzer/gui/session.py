@@ -231,6 +231,10 @@ class Session(QObject):
         a = ANALYZERS[analyzer_key]
         return a.params_for(self.extras.get("analysis_params", {}).get(f"{analyzer_key}|{uid}"))
 
+    def has_own_params(self, analyzer_key: str, uid: str) -> bool:
+        """True when settings were stored for this measurement (it was opened and tuned, or a set was applied to it)."""
+        return f"{analyzer_key}|{uid}" in self.extras.get("analysis_params", {})
+
     def set_params(self, analyzer_key: str, uid: str, params: dict) -> None:
         self.extras.setdefault("analysis_params", {})[f"{analyzer_key}|{uid}"] = dict(params)
         self.touch()

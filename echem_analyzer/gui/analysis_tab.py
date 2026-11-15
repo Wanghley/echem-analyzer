@@ -5,8 +5,8 @@ from typing import Any, Optional
 
 from PySide6.QtCore import QSignalBlocker, Qt, Signal
 from PySide6.QtWidgets import (
-    QCheckBox, QComboBox, QDoubleSpinBox, QFormLayout, QFrame, QGridLayout, QHBoxLayout, QLabel, QPushButton,
-    QScrollArea, QSpinBox, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
+    QCheckBox, QComboBox, QDoubleSpinBox, QFormLayout, QFrame, QGridLayout, QHBoxLayout, QLabel, QMessageBox,
+    QPushButton, QScrollArea, QSpinBox, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
 from .. import analyzers, theme
@@ -59,7 +59,7 @@ class AnalysisTab(QWidget):
         self.btn_send.setToolTip("Send this analysis's numbers to the sensor study (one row per number).")
         self.btn_send.clicked.connect(self.send_to_study)
         self.btn_all = QPushButton("Add all of this technique")
-        self.btn_all.setToolTip("Run this analysis on every measurement of the same technique and add them all to the study.")
+        self.btn_all.setToolTip("Run this analysis, with the settings shown here, on every measurement of the same technique and add them all to the study.")
         self.btn_all.clicked.connect(self.send_all)
         top.addWidget(self.btn_send)
         top.addWidget(self.btn_all)
@@ -337,21 +337,49 @@ class AnalysisTab(QWidget):
         self.sent_to_study.emit(len(rows))
         return len(rows)
 
+    def _ask_settings(self, n_own: int, n_all: int) -> str:
+        """Some measurements were tuned separately: replace their settings with the ones on screen, keep them, or stop?"""
+        box = QMessageBox(self)
+        box.setIcon(QMessageBox.Question)
+        box.setWindowTitle("Add all of this technique")
+        box.setText(f"{n_own} of the {n_all} measurements have settings of their own for this analysis.")
+        box.setInformativeText("Use the settings shown here for all of them, or keep each measurement's own settings?")
+        use = box.addButton("Use the settings shown here", QMessageBox.AcceptRole)
+        keep = box.addButton("Keep each one's own", QMessageBox.ActionRole)
+        box.addButton(QMessageBox.Cancel)
+        box.setDefaultButton(use)
+        box.exec()
+        return "shown" if box.clickedButton() is use else "own" if box.clickedButton() is keep else "cancel"
+
     def send_all(self) -> int:
+        """Run the analysis on every measurement of this technique and send the numbers to the study.
+
+        The settings on screen are applied to all of them (and remembered for each, so the report re-runs the same analysis).  A
+        measurement that has settings of its own is only changed after asking; untouched ones simply take the settings you tuned.
+        """
         if self.curve is None or self.analyzer is None:
             return 0
+        key = self.analyzer.key
+        targets = [c for c in self.session.all_curves() if c.kind == self.curve.kind and self.analyzer.applies_to(c.kind)]
+        own = [c for c in targets if c.uid != self.curve.uid and self.session.has_own_params(key, c.uid)
+               and self.session.get_params(key, c.uid) != self.params]
+        mode = self._ask_settings(len(own), len(targets)) if own else "shown"
+        if mode == "cancel":
+            self.message.emit("Nothing added.")
+            return 0
         n_curves = n_rows = skipped = 0
-        for c in self.session.all_curves():
-            if c.kind != self.curve.kind or not self.analyzer.applies_to(c.kind):
-                continue
-            res = self.analyzer.run(c, self.session.get_params(self.analyzer.key, c.uid))
+        for c in targets:
+            if mode == "shown" and c.uid != self.curve.uid and self.session.get_params(key, c.uid) != self.params:
+                self.session.set_params(key, c.uid, self.params)
+            res = self.analyzer.run(c, self.session.get_params(key, c.uid) if mode == "own" else dict(self.params))
             if res.ok and res.responses:
-                n_rows += len(self.session.add_responses(c, self.analyzer.key, res.responses))
+                n_rows += len(self.session.add_responses(c, key, res.responses))
                 n_curves += 1
             else:
                 skipped += 1
-        self.message.emit(f"Added {n_rows} number(s) from {n_curves} measurement(s)"
-                          + (f"; {skipped} could not be analysed with the current settings." if skipped else "."))
+        how = "with the settings shown here" if mode == "shown" else "with each measurement's own settings"
+        self.message.emit(f"Added {n_rows} number(s) from {n_curves} measurement(s) {how}"
+                          + (f"; {skipped} could not be analysed with them." if skipped else "."))
         self.sent_to_study.emit(n_rows)
         return n_rows
 
