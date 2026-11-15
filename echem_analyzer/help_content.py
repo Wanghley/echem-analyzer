@@ -222,7 +222,7 @@ response and the Nyquist plot shows −Im(Z) upwards.</p>
 <li><b>Circuits:</b> R<sub>s</sub>–(R<sub>ct</sub> ‖ CPE) (Randles with a constant-phase element), simple RC, and Randles with a
 Warburg element. Fitting is modulus-weighted least squares from several starting points, so all frequencies count.</li>
 <li><b>R<sub>ct</sub></b> is the charge-transfer resistance, usually the signal of an impedimetric sensor (it grows when the analyte or
-a blocking layer binds). <b>CPE</b> parameters Q and n (n = 1 is an ideal capacitor); the effective capacitance uses the Brug formula.</li>
+a blocking layer binds). <b>CPE</b> parameters Q and n (n = 1 is an ideal capacitor); the effective capacitance is given by two formulas: <b>Hsu–Mansfeld</b> (time constants distributed normal to the electrode, as in a film) and <b>Brug</b> (distributed along the surface, as in roughness; it also uses Rs). The value sent to the study is the Hsu–Mansfeld one.</li>
 <li><b>k⁰</b> (apparent standard rate constant) from R<sub>ct</sub> needs the electrode area and probe concentration.</li>
 <li>The fit quality is reported as a percentage; if it is large, try another circuit or check for drift during the scan.</li>
 </ul>

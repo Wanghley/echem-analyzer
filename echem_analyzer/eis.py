@@ -54,12 +54,25 @@ class EISFit:
 
     @property
     def c_eff(self) -> float:
-        """Effective capacitance from the CPE of a parallel R-CPE (Brug): (Q·Rct^(1-n))^(1/n)."""
+        """Effective capacitance of the parallel R-CPE by Hsu and Mansfeld: (Q·Rct^(1−n))^(1/n) = Q·ω″^(n−1) at the frequency ω″
+        where −Z″ peaks.  Right when the CPE comes from time constants distributed *normal* to the electrode (a film, a coating)."""
         p = self.params
         if "C" in p:
             return p["C"]
         if "Q" in p and p.get("Rct", 0) > 0:
             return float((p["Q"] * p["Rct"] ** (1.0 - p["n"])) ** (1.0 / p["n"]))
+        return NAN
+
+    @property
+    def c_brug(self) -> float:
+        """Effective capacitance by Brug et al. (1984): Q^(1/n)·(1/Rs + 1/Rct)^((n−1)/n).  Right when the CPE comes from time constants
+        distributed *along* the surface (roughness, an inhomogeneous electrode); it uses the series resistance too, so it needs Rs > 0."""
+        p = self.params
+        if "C" in p:
+            return p["C"]
+        if "Q" in p and p.get("Rct", 0) > 0 and p.get("Rs", 0) > 0:
+            n = p["n"]
+            return float(p["Q"] ** (1.0 / n) * (1.0 / p["Rs"] + 1.0 / p["Rct"]) ** ((n - 1.0) / n))
         return NAN
 
 

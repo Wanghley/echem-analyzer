@@ -72,13 +72,16 @@ def _clean(x, y):
     return x[ok], y[ok]
 
 
-def _stats(y: np.ndarray, yhat: np.ndarray, k: int) -> tuple[float, float, float, float]:
+def _stats(y: np.ndarray, yhat: np.ndarray, k: int, w: Optional[np.ndarray] = None) -> tuple[float, float, float, float]:
+    """R², adjusted R², RMSE and AIC; with weights ``w`` the sums are weighted (and the mean is the weighted mean), so that a
+    weighted fit is judged by the quantity it minimised."""
     n = len(y)
-    ss_res = float(np.sum((y - yhat) ** 2))
-    ss_tot = float(np.sum((y - y.mean()) ** 2))
+    w = np.ones(n) if w is None else np.asarray(w, float)
+    ss_res = float(np.sum(w * (y - yhat) ** 2))
+    ss_tot = float(np.sum(w * (y - np.average(y, weights=w)) ** 2))
     r2 = 1.0 - ss_res / ss_tot if ss_tot > 0 else NAN
     adj = 1.0 - (1.0 - r2) * (n - 1) / (n - k - 1) if n > k + 1 and math.isfinite(r2) else NAN
-    rmse = math.sqrt(ss_res / n) if n else NAN
+    rmse = math.sqrt(ss_res / float(np.sum(w))) if n else NAN
     aic = n * math.log(max(ss_res, 1e-300) / n) + 2 * k if n else NAN
     return r2, adj, rmse, aic
 
@@ -90,7 +93,11 @@ def _failed(model: str, x, y, msg: str) -> ModelFit:
 # --------------------------------------------------------------------------- models
 
 def fit_linear(x, y, weights: Optional[Sequence[float]] = None) -> ModelFit:
-    """y = a + b·x (ordinary or weighted least squares) with parameter standard errors."""
+    """y = a + b·x (ordinary or weighted least squares) with parameter standard errors.
+
+    With ``weights`` (1/variance of each point, or any relative weights) R², RMSE and AIC are the weighted ones.  The interval and
+    inverse-prediction routines below assume equal weights.
+    """
     x, y = _clean(x, y)
     n = len(x)
     if n < 2 or np.ptp(x) == 0:
@@ -101,7 +108,7 @@ def fit_linear(x, y, weights: Optional[Sequence[float]] = None) -> ModelFit:
     b = float(np.sum(w * (x - xm) * (y - ym)) / sxx)
     a = ym - b * xm
     yhat = a + b * x
-    r2, adj, rmse, aic = _stats(y, yhat, 2)
+    r2, adj, rmse, aic = _stats(y, yhat, 2, w)
     if n > 2:
         s2 = float(np.sum(w * (y - yhat) ** 2) / (n - 2))
         se_b, se_a = math.sqrt(s2 / sxx), math.sqrt(s2 * (1.0 / np.sum(w) + xm ** 2 / sxx))

@@ -12,6 +12,9 @@ uses [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`, tagged `vM
   in the macOS disk image, the Windows zip (and shown by the installer) and the Debian package.
 
 ### Fixed
+- **The effective capacitance of an impedance fit is named after the formula it uses.** It was labelled "Brug" but computed (Q·Rct^(1−n))^(1/n), which is the Hsu–Mansfeld
+  value (time constants distributed normal to the electrode). The analysis now shows both, *C effective (Hsu–Mansfeld)* and *C effective (Brug)*, the latter being
+  Q^(1/n)·(1/Rs + 1/Rct)^((n−1)/n) for time constants distributed along the surface. The number sent to the study is unchanged (Hsu–Mansfeld).
 - **Saved figures are the print version, whatever theme is on screen.** *Export analysis…* in the standard-addition tab and the Save button on a plot's toolbar saved the
   figure as it looked on screen, so in dark mode you got a dark PNG or SVG at screen resolution. Both now redraw the figure in the light palette and your plot style at the
   export resolution from Settings, and the toolbar Save offers PNG, SVG and PDF (PDF text is embedded as TrueType so it stays editable). This covers the analysis,

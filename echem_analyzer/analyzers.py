@@ -286,7 +286,8 @@ class EISAnalyzer(Analyzer):
                        Metric("C eff", g(fit.c_eff * 1e6, 3), "µF"), Metric("Fit quality", f"{fit.rmse_rel * 100:.2g} %", "RMS relative error", tone)]
         for n_, v in P.items():
             out.rows.append((n_, f"{g(v)} ± {g(S.get(n_), 2)}", {"Rs": "Ω", "Rct": "Ω", "C": "F", "Q": "S·sⁿ", "n": "", "sigma": "Ω·s⁻½"}.get(n_, "")))
-        out.rows += [("C effective (Brug)", g(fit.c_eff * 1e6), "µF"), ("RMS relative error", f"{fit.rmse_rel * 100:.3g}", "%"),
+        out.rows += [("C effective (Hsu–Mansfeld)", g(fit.c_eff * 1e6), "µF"), ("C effective (Brug)", g(fit.c_brug * 1e6), "µF"),
+                     ("RMS relative error", f"{fit.rmse_rel * 100:.3g}", "%"),
                      ("Frequencies used", str(len(fit.f)), "points")]
         if math.isfinite(k0):
             out.rows.append(("k⁰ (from Rct)", g(k0), "cm/s"))
