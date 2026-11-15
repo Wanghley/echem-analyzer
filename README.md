@@ -173,9 +173,28 @@ Echem Analyzer is free and is built and maintained in spare time. If it saved yo
 
 **Wanghley Soares Martins**: [website](https://wanghley.com) · [GitHub](https://github.com/Wanghley) · [LinkedIn](https://www.linkedin.com/in/wanghley/) · [Instagram](https://www.instagram.com/wanghley/)
 
-## 📄 License
+## 📄 License and citation
 
-No license has been chosen yet. Until a `LICENSE` file is added to the repository, the code is not licensed for reuse.
+Echem Analyzer is free to use, share and modify under the [Echem Analyzer License](LICENSE), which is the MIT License with one added condition: **if you use it in work that you publish or share (an article, thesis, report, poster, datasheet, product documentation…), you must cite it**, with the version you used. Use that stays inside your own organisation and produces nothing published needs no citation. It applies to every version, including those released before the license file was added.
+
+**How to cite:**
+
+> Soares Martins, W. (2026). *Echem Analyzer* (version X.Y.Z) [Computer software]. https://github.com/Wanghley/echem-analyzer
+
+Use the version shown in *Help ▸ About* (it is also printed in every report the program writes). GitHub's **Cite this repository** button reads [`CITATION.cff`](CITATION.cff) and gives BibTeX and APA; the About window has a **Copy citation** button.
+
+```bibtex
+@misc{soares2026echem,
+  author = {Soares Martins, Wanghley},
+  title  = {Echem Analyzer},
+  year   = {2026},
+  version = {X.Y.Z},
+  note   = {Computer software},
+  url    = {https://github.com/Wanghley/echem-analyzer}
+}
+```
+
+This is a custom license, not one of the OSI-approved open-source licenses. It is plain text a reader can follow, but it is not legal advice; if you need certainty for an institution or a product, ask the author.
 
 <p align="center">
   <br>

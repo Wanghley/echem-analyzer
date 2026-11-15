@@ -3,6 +3,7 @@ name = "echem-analyzer"
 dynamic = ["version"]                      # single source: __version__ in echem_analyzer/__init__.py
 description = "Desktop platform for sensor electrochemistry: calibration, voltammetry, impedance, potentiometry and electrode studies from PalmSens and other instruments"
 readme = "README.md"
+license = { file = "LICENSE" }                # MIT with a citation condition: see LICENSE and CITATION.cff
 authors = [{ name = "Wanghley Soares Martins", email = "me@wanghley.com" }]
 requires-python = ">=3.11,<3.14"
 dependencies = [

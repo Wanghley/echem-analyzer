@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use Echem Analyzer in work you publish or share, the license requires you to cite it. Please cite the version you used."
+title: "Echem Analyzer"
+type: software
+version: "0.6.0"
+date-released: "2026-11-14"
+authors:
+  - family-names: "Soares Martins"
+    given-names: "Wanghley"
+    email: "me@wanghley.com"
+    website: "https://wanghley.com"
+repository-code: "https://github.com/Wanghley/echem-analyzer"
+url: "https://github.com/Wanghley/echem-analyzer"
+license-url: "https://github.com/Wanghley/echem-analyzer/blob/main/LICENSE"
+abstract: >-
+  Desktop platform for sensor electrochemistry: calibration, voltammetry, impedance, potentiometry and electrode
+  studies from PalmSens, Gamry, CH Instruments, BioLogic and Autolab data, with reports, prototype tracking and
+  datasheets.
+keywords:
+  - electrochemistry
+  - electrochemical sensors
+  - biosensors
+  - calibration
+  - voltammetry
+  - impedance spectroscopy
+  - ion-selective electrodes

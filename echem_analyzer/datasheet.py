@@ -13,7 +13,7 @@ from typing import Optional, Sequence
 
 import numpy as np
 
-from . import __version__
+from . import __version__, about
 from . import acceptance as acc
 from . import devices as dv
 from . import plots
@@ -99,5 +99,6 @@ def build(data: ProjectData, quantity: str, condition: str = "analyte", variant_
             sec.blocks.append(NoteBlock(cs.warnings[0][:220] + ("…" if len(cs.warnings[0]) > 220 else "") + more, "warning"))
         sections.append(sec)
     return Report(title=f"Sensor datasheet · {quantity}", meta_rows=[(k, v) for k, v in (("Project", data.meta.name), ("Analyte", data.meta.analyte),
-                                                                 ("Sample matrix", data.meta.matrix), ("Operator", data.meta.operator)) if v],
+                                                                 ("Sample matrix", data.meta.matrix), ("Operator", data.meta.operator),
+                                                                 ("Cite as", about.citation(__version__))) if v],
                   generated=datetime.now().strftime("%Y-%m-%d %H:%M"), version=__version__, sections=sections)

@@ -26,7 +26,9 @@ def kv(section, caption):
 def test_each_variant_gets_a_page_with_how_it_was_made_and_how_it_performs():
     rep = ds.build(project(), "Peak")
     assert [s.title for s in rep.sections] == ["Datasheet · thick", "Datasheet · thin"] and rep.title == "Sensor datasheet · Peak"
-    assert dict(rep.meta_rows) == {"Project": "Ink study", "Analyte": "dopamine", "Operator": "W"}          # empty fields are left out
+    meta = dict(rep.meta_rows)
+    assert {k: meta[k] for k in ("Project", "Analyte", "Operator")} == {"Project": "Ink study", "Analyte": "dopamine", "Operator": "W"}
+    assert "Sample matrix" not in meta and meta["Cite as"].startswith("Soares Martins, W. (2026). Echem Analyzer (version ")      # empty fields are left out
     thin = rep.sections[1]
     made = kv(thin, "How it was made")
     assert made["Electrodes"] == "3: T1, T2, T3" and made["Lot"] == "L1" and made["anneal"] == "120 °C"

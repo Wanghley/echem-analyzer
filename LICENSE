@@ -1,0 +1,50 @@
+Echem Analyzer License
+
+Copyright (c) 2026 Wanghley Soares Martins <me@wanghley.com>
+
+This is the MIT License with one added condition: if you use the software in
+work that you publish or share, you must cite it (section 2).
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+of the Software, and to permit persons to whom the Software is furnished to do
+so, subject to the following conditions:
+
+1. Notice. The above copyright notice and this permission notice, including
+   sections 2 to 4, shall be included in all copies or substantial portions of
+   the Software.
+
+2. Citation. If you use the Software, or results produced with it, in any work
+   that you publish or otherwise make available to others outside your own
+   organisation (for example an article, thesis, report, patent application,
+   poster, presentation, dataset, grant proposal, datasheet or product
+   documentation), you must cite the Software in that work, naming the author
+   and the version you used, as given in the file CITATION.cff. The Software
+   also shows its citation in its About window and in every report it writes.
+   In short:
+
+       Soares Martins, W. (2026). Echem Analyzer (version X.Y.Z) [Computer
+       software]. https://github.com/Wanghley/echem-analyzer
+
+   Use that stays inside your own organisation and produces nothing that is
+   published or shared outside it does not require a citation.
+
+3. Modified versions and redistribution. If you distribute the Software, a
+   modified version of it, or a product that contains a substantial part of it,
+   you must keep sections 1 and 2 in what you distribute, so that the people
+   who use your version are also asked to cite the Software. A modified version
+   must say that it has been modified. You may not state or suggest that the
+   author endorses your version or your work without written permission.
+
+4. Third-party components. The Software uses third-party libraries (for example
+   Qt for Python / PySide6, NumPy, SciPy and Matplotlib) that have their own
+   licenses. This license does not change them.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHOR OR COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

@@ -11,6 +11,8 @@ AUTHOR = "Wanghley Soares Martins"
 AUTHOR_INITIALS = "WM"
 AUTHOR_ROLE = "Creator and maintainer"
 AUTHOR_EMAIL = "me@wanghley.com"
+AUTHOR_GIVEN, AUTHOR_FAMILY = "Wanghley", "Soares Martins"          # for citations (CITATION.cff must agree: a test checks)
+CITATION_YEAR = 2026
 
 
 @dataclass(frozen=True)
@@ -38,3 +40,21 @@ COFFEE_FG = "#0D0C22"
 
 PITCH = ("Echem Analyzer is free and is built and maintained in spare time. "
          "If it saved you an afternoon at the bench, a coffee helps keep it going.")
+
+LICENSE_NAME = "Echem Analyzer License (MIT with a citation condition)"
+LICENSE_URL = PROJECT.url + "/blob/main/LICENSE"
+LICENSE_LINK = Link("license", "Read the license", LICENSE_URL, "github")
+LICENSE_SUMMARY = ("Free to use, share and modify. If you use Echem Analyzer in work that you publish or share (an article, thesis, report, "
+                   "poster, datasheet…), you must cite it, with the version you used.")
+
+
+def citation(version: str) -> str:
+    """The reference to give when citing this software (APA style)."""
+    return (f"{AUTHOR_FAMILY}, {AUTHOR_GIVEN[0]}. ({CITATION_YEAR}). Echem Analyzer (version {version}) [Computer software]. {PROJECT.url}")
+
+
+def bibtex(version: str) -> str:
+    """The same reference as a BibTeX entry."""
+    key = f"{AUTHOR_FAMILY.split()[0].lower()}{CITATION_YEAR}echem"
+    return (f"@misc{{{key},\n  author = {{{AUTHOR_FAMILY}, {AUTHOR_GIVEN}}},\n  title = {{Echem Analyzer}},\n  year = {{{CITATION_YEAR}}},\n"
+            f"  version = {{{version}}},\n  note = {{Computer software}},\n  url = {{{PROJECT.url}}}\n}}")

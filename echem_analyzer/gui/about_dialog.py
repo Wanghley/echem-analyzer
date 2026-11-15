@@ -5,12 +5,13 @@ from typing import Optional
 
 from PySide6 import __version__ as PYSIDE_VERSION
 from PySide6.QtCore import Qt, QTimer, qVersion
+from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import (
     QApplication, QDialog, QGridLayout, QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget,
 )
 
 from .. import __version__, about, theme, updater
-from .support import Avatar, Hero, LinkButton, Signature, coffee_button, social_chips
+from .support import Avatar, Hero, LinkButton, Signature, coffee_button, open_link, social_chips
 from .ui_kit import Card, CollapsibleCard, ElidedLabel
 from .update_manager import UpdateManager
 from .update_panel import UpdatePanel
@@ -133,6 +134,31 @@ class AboutDialog(QDialog):
         support.body.addLayout(support_row)
         lay.addWidget(support)
 
+        legal = Card("License and citation", margins=16)
+        summary = QLabel(about.LICENSE_SUMMARY)
+        summary.setObjectName("SettingsHint")
+        summary.setWordWrap(True)
+        legal.body.addWidget(summary)
+        self.citation = QLabel(about.citation(__version__))
+        self.citation.setWordWrap(True)
+        self.citation.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        self.citation.setObjectName("Citation")
+        legal.body.addWidget(self.citation)
+        legal_row = QHBoxLayout()
+        self.btn_cite = QPushButton("Copy citation")
+        self.btn_bibtex = QPushButton("Copy BibTeX")
+        self.btn_cite.clicked.connect(lambda: self._copy_text(self.btn_cite, about.citation(__version__)))
+        self.btn_bibtex.clicked.connect(lambda: self._copy_text(self.btn_bibtex, about.bibtex(__version__)))
+        legal_row.addWidget(self.btn_cite)
+        legal_row.addWidget(self.btn_bibtex)
+        self.btn_license = QPushButton(about.LICENSE_LINK.label)
+        self.btn_license.setToolTip(about.LICENSE_URL)
+        self.btn_license.clicked.connect(lambda: open_link(about.LICENSE_URL))
+        legal_row.addWidget(self.btn_license)
+        legal_row.addStretch(1)
+        legal.body.addLayout(legal_row)
+        lay.addWidget(legal)
+
         methods = CollapsibleCard("Methods at a glance", expanded=False)
         text = QLabel(METHODS)
         text.setObjectName("SettingsHint")
@@ -167,6 +193,20 @@ class AboutDialog(QDialog):
 
         theme.bus.changed.connect(self._restyle)
         self._restyle()
+
+    def _copy_text(self, button: QPushButton, text: str) -> None:
+        """Put ``text`` on the clipboard and say so on the button for a moment."""
+        QGuiApplication.clipboard().setText(text)
+        base = button.property("base_label") or button.text()          # a second click while it still says "Copied" must not keep that
+        button.setProperty("base_label", base)
+        button.setText("Copied")
+        for old in button.findChildren(QTimer):                        # an earlier click's timer must not undo this one's message
+            old.stop()
+            old.deleteLater()
+        timer = QTimer(button)                                         # owned by the button: it goes with it if the window is closed first
+        timer.setSingleShot(True)
+        timer.timeout.connect(lambda: button.setText(base))
+        timer.start(1800)
 
     def _version_card(self) -> Card:
         card = Card("Version information", margins=16)

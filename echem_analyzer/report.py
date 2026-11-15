@@ -14,7 +14,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Optional, Union
 
-from . import __version__, plots
+from . import __version__, about, plots
 from .ca_analysis import analyze_ca
 from .cv_analysis import CVRun, analyze_run, group_cv_runs, summarize_stability
 from .labels import curve_run_label, curve_short_label, file_short
@@ -346,6 +346,8 @@ def build_report(data: ProjectData, with_figures: bool = True) -> Report:
 
     # ---- methods
     methods = Section("About this report", kind="info")
+    methods.blocks.append(NoteBlock(f"Made with Echem Analyzer {__version__}. If you use these results in work you publish or share, the software's "
+                                    f"license asks you to cite it: {about.citation(__version__)}"))
     methods.blocks.append(NoteBlock(
         "Standard addition: the plateau |i| of each segment is fitted against the added concentration "
         "C = C_s·ΣV / (V₀+ΣV); the x-intercept gives C_x = intercept / slope. LOD = 3σ/S and LOQ = 10σ/S. "
