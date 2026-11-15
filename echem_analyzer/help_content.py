@@ -31,7 +31,7 @@ SHORTCUTS = [
     ("Ctrl/⌘ + Shift + I", "Import a table from any instrument…"), ("Ctrl/⌘ + Shift + B", "Bench calculators…"),
     ("Ctrl/⌘ + E", "Export report (PDF)…"),
     ("Ctrl/⌘ + Shift + E", "Export workbook (Excel)…"), ("Ctrl/⌘ + Shift + H", "Home (start page; the project stays open)"),
-    ("Ctrl/⌘ + 1 … 7", "Go to a tab: Measurements, Standard addition, Voltammetry, Analysis, Electrode, Sensor study, Compare"),
+    ("Ctrl/⌘ + 1", "Go to the first tab, Measurements (Ctrl/⌘ + 2 … 7: Standard addition, Voltammetry, Analysis, Electrode, Sensor study, Compare)"),
     ("Ctrl/⌘ + ,", "Settings"), ("F1", "This guide"), ("Ctrl/⌘ + Q", "Quit"),
 ]
 

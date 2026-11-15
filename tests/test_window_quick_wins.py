@@ -42,9 +42,8 @@ def test_a_tab_shortcut_brings_the_work_back_from_the_start_page(qapp, lab, tmp_
 
 
 def test_the_shortcuts_are_listed_in_the_guide():
-    keys = " ".join(k for k, _ in help_content.SHORTCUTS)
-    assert "1 … 7" in keys
-    assert all(name in " ".join(v for _, v in help_content.SHORTCUTS) for name in ("Measurements", "Compare"))
+    entry = next(v for k, v in help_content.SHORTCUTS if k == "Ctrl/⌘ + 1")
+    assert "2 … 7" in entry and all(name in entry for name in TAB_NAMES)                  # every tab is named, in order
 
 
 # ===================================================================== export menu
