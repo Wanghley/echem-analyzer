@@ -27,6 +27,7 @@ DisableProgramGroupPage=yes
 OutputDir={#OutDir}
 OutputBaseFilename=Echem-Analyzer-{#AppVersion}-windows-x64-setup
 SetupIconFile=..\..\assets\icon.ico
+LicenseFile=..\..\LICENSE
 UninstallDisplayIcon={app}\{#AppExe}
 Compression=lzma2
 SolidCompression=yes

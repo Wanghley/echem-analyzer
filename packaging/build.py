@@ -42,6 +42,7 @@ RELEASE = DIST / "release"
 SPEC = ROOT / "packaging" / "echem-analyzer.spec"
 
 APP_NAME = "Echem Analyzer"
+LICENSE_FILE = ROOT / "LICENSE"                # goes into every download: the license asks for its notice to stay with copies
 PACKAGE = "echem-analyzer"
 HOMEPAGE = "https://github.com/Wanghley/echem-analyzer"
 MAINTAINER = "Wanghley Soares Martins <me@wanghley.com>"
@@ -183,6 +184,7 @@ def package_macos(version: str) -> list[Path]:
         stage.mkdir()
         shutil.copytree(app, stage / app.name, symlinks=True)
         (stage / "Applications").symlink_to("/Applications")
+        shutil.copy(LICENSE_FILE, stage / "LICENSE.txt")
         run(["hdiutil", "create", "-volname", f"{APP_NAME} {version}", "-srcfolder", stage, "-ov", "-format", "UDZO", out])
     return [out]
 
@@ -211,6 +213,7 @@ def package_windows(version: str) -> list[Path]:
         for p in sorted(src.rglob("*")):
             if p.is_file():
                 z.write(p, Path("Echem-Analyzer") / p.relative_to(src))
+        z.write(LICENSE_FILE, "Echem-Analyzer/LICENSE.txt")
     made.append(zip_path)
     iscc = find_iscc()
     if iscc is None:
@@ -287,6 +290,9 @@ def make_deb_tree(tree: Path, app_dir: Path, version: str, arch: str, glibc: str
     for sub, src in (("512x512/apps", ROOT / "assets" / "icon.png"), ("256x256/apps", ROOT / "echem_analyzer" / "resources" / "app-icon.png")):
         (icons / sub).mkdir(parents=True, exist_ok=True)
         shutil.copy(src, icons / sub / f"{PACKAGE}.png")
+    doc = tree / "usr" / "share" / "doc" / PACKAGE
+    doc.mkdir(parents=True)
+    shutil.copy(LICENSE_FILE, doc / "copyright")                                   # where Debian looks for a package's license
     _set_modes(tree)
     debian = tree / "DEBIAN"
     debian.mkdir()

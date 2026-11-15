@@ -121,6 +121,8 @@ def test_deb_tree_layout_and_permissions(tmp_path):
     control = (tree / "DEBIAN/control").read_text()
     assert "Version: 0.4.0" in control and "libc6 (>= 2.35)" in control
     size = int(re.search(r"Installed-Size: (\d+)", control).group(1))
+    copyright_file = tree / "usr/share/doc/echem-analyzer/copyright"                   # the license travels in the package
+    assert copyright_file.read_text(encoding="utf-8").startswith("Echem Analyzer License") and stat.S_IMODE(copyright_file.stat().st_mode) == 0o644
     shutil.rmtree(tree / "DEBIAN")                                                     # dpkg's size leaves out the control files
     assert size >= 5 and size == math.ceil(build.dir_size(tree) / 1024)                 # KiB: what is in the tree, icons included, no more and no less
 
@@ -296,3 +298,26 @@ def test_workflows_do_not_ask_for_retired_runner_images():
             assert not re.search(rf"(?<![\w-]){re.escape(label)}(?![\w-])", text), f"{wf.name} asks for the retired runner {label}"
     release = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
     assert sorted(re.findall(r"os: (macos-[\w-]+)", release)) == ["macos-15", "macos-15-intel"]     # one Apple-silicon and one Intel build
+
+
+def test_the_license_goes_into_the_windows_zip_the_macos_disk_image_and_the_installer(tmp_path, monkeypatch):
+    import zipfile
+    license_text = (ROOT / "LICENSE").read_text(encoding="utf-8")
+    dist, release = tmp_path / "dist", tmp_path / "dist" / "release"
+    (dist / "EchemAnalyzer").mkdir(parents=True)
+    (dist / "EchemAnalyzer" / "EchemAnalyzer.exe").write_bytes(b"MZ")
+    (dist / f"{build.APP_NAME}.app" / "Contents").mkdir(parents=True)
+    release.mkdir()
+    monkeypatch.setattr(build, "DIST", dist)
+    monkeypatch.setattr(build, "RELEASE", release)
+    monkeypatch.setattr(build, "find_iscc", lambda: None)                              # the installer itself is made on Windows only
+    (zip_path,) = build.package_windows("9.9.9")
+    with zipfile.ZipFile(zip_path) as z:
+        assert z.read("Echem-Analyzer/LICENSE.txt").decode("utf-8") == license_text and "Echem-Analyzer/EchemAnalyzer.exe" in z.namelist()
+    staged = {}
+    monkeypatch.setattr(build, "run", lambda cmd, **kw: staged.update(files=sorted(p.name for p in Path(cmd[cmd.index("-srcfolder") + 1]).iterdir()),
+                                                                   text=(Path(cmd[cmd.index("-srcfolder") + 1]) / "LICENSE.txt").read_text(encoding="utf-8")))
+    build.package_macos("9.9.9")
+    assert staged["files"] == ["Applications", "Echem Analyzer.app", "LICENSE.txt"] and staged["text"] == license_text
+    iss = (ROOT / "packaging/windows/echem-analyzer.iss").read_text(encoding="utf-8")
+    assert "LicenseFile=..\\..\\LICENSE" in iss                                         # shown to the user during setup
