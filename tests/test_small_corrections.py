@@ -75,3 +75,28 @@ def test_equal_weights_change_nothing():
     plain, ones = cal.fit_linear(x, y), cal.fit_linear(x, y, weights=np.ones(5))
     for name in ("r2", "adj_r2", "rmse", "aic"):
         assert getattr(ones, name) == pytest.approx(getattr(plain, name))
+
+
+# ===================================================================== numbers printed the same way everywhere
+
+def test_r_squared_and_adjusted_r_squared_are_printed_with_the_same_decimals():
+    from echem_analyzer import study_analysis as sa
+    from echem_analyzer.models import Response
+    rs = [Response(id=f"r{i}", quantity="Peak height", unit="µA", value=0.8 * c, conc=float(c), conc_unit="µM", group="E1", role="standard")
+          for i, c in enumerate((1, 2, 5, 10, 20))]
+    cs = sa.run_calibration(rs, sa.CalibrationOptions(quantity="Peak height", model="linear"))
+    _heads, rows, _caption = sa.model_table(cs)
+    linear = next(r for r in rows if r[0].startswith("Linear"))
+    assert linear[1] == "1.0000" and linear[2] == "1.0000"                                 # was "1.0000" next to "1"
+
+
+def test_a_peak_potential_keeps_its_millivolts_in_the_tile_as_in_the_title():
+    import synth
+    from echem_analyzer import analyzers
+    e, i = synth.dpv_trace(10.0)                                                           # a peak at exactly 0.2 V
+    c = Curve(kind="DPV", title="DPV", x=e, y=i, x_unit="V", y_unit="µA", meta={}, uid="d#0")
+    peak = analyzers.ANALYZERS["peak"]
+    res = peak.run(c, peak.defaults())
+    tile = next(m for m in res.metrics if m.label == "Peak potential")
+    assert tile.value == f"{res.data.e_peak:.3f}" and len(tile.value.split(".")[1]) == 3   # "0.200", not "0.2"
+    assert next(v for n, v, _u in res.rows if n == "Peak potential") == tile.value

@@ -306,7 +306,7 @@ def model_table(cs: CalibrationStudy) -> tuple[list[str], list[list[str]], str]:
             rows.append([name, "—", "—", "—", "—", "—", fit.message])
             continue
         r = rank.get(k)
-        rows.append([name, f"{fit.r2:.4f}", cal_g(fit.adj_r2, 4), cal_g(fit.rmse, 3),
+        rows.append([name, f"{fit.r2:.4f}", f"{fit.adj_r2:.4f}" if math.isfinite(fit.adj_r2) else "—", cal_g(fit.rmse, 3),
                      cal_g(fit.aicc, 4) if math.isfinite(fit.aicc) else "—",
                      (f"{r.delta:.1f} · {r.weight * 100:.0f} %" if r else "not compared"),
                      ", ".join(f"{p.name}={cal_g(p.value, 4)}" for p in fit.params)])

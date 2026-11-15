@@ -149,11 +149,11 @@ class PeakAnalyzer(Analyzer):
         if not r.found:
             return out
         u = curve.y_unit or "µA"
-        out.metrics = [Metric("Peak height", g(r.height), u), Metric("Peak potential", g(r.e_peak), "V"),
+        out.metrics = [Metric("Peak height", g(r.height), u), Metric("Peak potential", f"{r.e_peak:.3f}", "V"),
                        Metric("Width (FWHM)", g(r.fwhm * 1000 if math.isfinite(r.fwhm) else NAN, 3), "mV"),
                        Metric("Area", g(r.area), f"{u}·V")]
         out.rows = [("Direction", r.polarity, ""), ("Peak height (baseline-corrected)", g(r.height), u),
-                    ("Peak current (raw)", g(r.height_raw), u), ("Peak potential", g(r.e_peak), "V"),
+                    ("Peak current (raw)", g(r.height_raw), u), ("Peak potential", f"{r.e_peak:.3f}", "V"),
                     ("FWHM", g(r.fwhm * 1000 if math.isfinite(r.fwhm) else NAN), "mV"), ("Area", g(r.area), f"{u}·V")]
         out.responses = [ResponseSpec("Peak height", u, r.height), ResponseSpec("Peak potential", "V", r.e_peak)]
         if curve.kind == techniques.LSV:
