@@ -324,7 +324,12 @@ def _calibration_section(cs: sa.CalibrationStudy, key: int, with_figures: bool, 
         sample_heads, sample_rows = sa.sample_table(cs)
         sec.blocks.append(TableBlock(sample_heads, sample_rows, "Samples quantified with this calibration", align_right_from=1))
         if cs.recovery is not None:
-            sec.blocks.append(NoteBlock(f"Mean recovery {cs.recovery.mean_pct:.1f} % (RSD {g(cs.recovery.rsd_pct, 3)} %)."))
+            how = ""
+            if cs.unspiked and math.isfinite(cs.background):
+                spread = f" ± {g(cs.background_sd, 2)}" if math.isfinite(cs.background_sd) else ""
+                how = (f" Recovery is (found − unspiked) ÷ added, with the unspiked sample reading {g(cs.background, 3)}{spread} {cs.conc_unit} "
+                       f"(n = {len(cs.unspiked)}).")
+            sec.blocks.append(NoteBlock(f"Mean recovery {cs.recovery.mean_pct:.1f} % (RSD {g(cs.recovery.rsd_pct, 3)} %)." + how))
     return sec
 
 

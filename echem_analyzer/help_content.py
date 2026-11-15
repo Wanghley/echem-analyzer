@@ -378,7 +378,7 @@ outliers per level, plus the spread of the sensitivity between electrodes.</li>
 exponential half-life if the response decays, and the time at which the linear trend reaches 90 %.</li>
 <li><b>Selectivity:</b> response to each interferent next to the analyte: change vs the analyte alone (mixtures), interference % at equal
 concentration, and the sensitivity ratio K = (y<sub>int</sub>/c<sub>int</sub>) / (y<sub>analyte</sub>/c<sub>analyte</sub>).</li>
-<li><b>Recovery:</b> for spiked samples, found ÷ expected × 100 with the calibration chosen on the Calibration tab; 90–110 % is the usual window.</li>
+<li><b>Recovery:</b> for spiked samples, found ÷ added × 100 with the calibration chosen on the Calibration tab; 90–110 % is the usual window. Type the amount you <i>added</i> in <i>Conc</i>. A real sample (CSF, sweat, serum) may already hold some analyte, which is not recovered: measure it without the spike, set that response's <i>Role</i> to <b>unspiked</b> (replicates are averaged), and the recovery becomes (found − unspiked) ÷ added.</li>
 </ul>
 """),
     Topic("electrode", "Sensor study", "Electrode characterisation", """

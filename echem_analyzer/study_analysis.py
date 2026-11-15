@@ -20,7 +20,7 @@ from .models import Response
 NAN = float("nan")
 CONC_FACTORS = {"M": 1.0, "mM": 1e-3, "µM": 1e-6, "uM": 1e-6, "μM": 1e-6, "nM": 1e-9, "pM": 1e-12, "fM": 1e-15}
 CONC_UNITS = ["M", "mM", "µM", "nM", "pM", "fM"]
-ROLES = ("standard", "blank", "sample")
+ROLES = ("standard", "blank", "sample", "unspiked")
 
 
 def cal_g(value: float, digits: int = 4) -> str:
@@ -150,6 +150,9 @@ class CalibrationStudy:
     lod: float = NAN
     loq: float = NAN
     samples: list[SampleResult] = field(default_factory=list)
+    unspiked: list[SampleResult] = field(default_factory=list)       # the same sample before anything was added (role "unspiked")
+    background: float = NAN                                          # what the unspiked sample(s) read: subtracted before a recovery
+    background_sd: float = NAN                                       # SD of the unspiked replicates (NaN for one)
     recovery: Optional[studies.RecoverySummary] = None
     ise: Optional[pot.ISEFit] = None                                 # potentiometric mode: the Nernstian region and detection limit
     gamma: float = 1.0                                               # activity coefficient of the ion at the background ionic strength
@@ -315,14 +318,17 @@ def model_table(cs: CalibrationStudy) -> tuple[list[str], list[list[str]], str]:
 def sample_table(cs: CalibrationStudy) -> tuple[list[str], list[list[str]]]:
     """Headers and rows of the quantified samples: the same table on screen and in the report."""
     rows = []
-    for s in cs.samples:
+    for s in [*cs.unspiked, *cs.samples]:
         found = f"{cal_g(s.conc, 4)} ± {cal_g(s.se, 2)}" if math.isfinite(s.conc) else "outside range"
         if s.extrapolated:
             found += " (extrapolated)"
-        rows.append([s.label, cal_g(s.response, 4), found,
+        unspiked = s in cs.unspiked
+        rows.append([f"{s.label} (unspiked)" if unspiked else s.label, cal_g(s.response, 4), found,
                      f"{cal_g(s.lo, 3)} – {cal_g(s.hi, 3)}" if math.isfinite(s.lo) and math.isfinite(s.hi) else "—",
-                     cal_g(s.expected, 4), f"{s.recovery_pct:.1f} %" if math.isfinite(s.recovery_pct) else "—"])
-    return ["Sample", "Response", f"Found ({cs.conc_unit})", "95 % interval", f"Expected ({cs.conc_unit})", "Recovery"], rows
+                     "—" if unspiked else cal_g(s.expected, 4),
+                     "—" if unspiked or not math.isfinite(s.recovery_pct) else f"{s.recovery_pct:.1f} %"])
+    expected = f"Added ({cs.conc_unit})" if cs.unspiked else f"Expected ({cs.conc_unit})"
+    return ["Sample", "Response", f"Found ({cs.conc_unit})", "95 % interval", expected, "Recovery"], rows
 
 
 def run_calibration(responses: Sequence[Response], opts: CalibrationOptions) -> CalibrationStudy:
@@ -330,6 +336,7 @@ def run_calibration(responses: Sequence[Response], opts: CalibrationOptions) -> 
     std = [r for r in select(responses, opts.quantity, opts.condition, ("standard",), opts.group, opts.time) if r.conc is not None]
     blanks = select(responses, opts.quantity, opts.condition, ("blank",), opts.group, opts.time)
     samples = select(responses, opts.quantity, opts.condition, ("sample",), opts.group, opts.time)
+    unspiked_rows = select(responses, opts.quantity, opts.condition, ("unspiked",), opts.group, opts.time)
     out.conc_unit = opts.conc_unit or pick_unit(std + blanks)
     out.y_unit = next((r.unit for r in std), next((r.unit for r in blanks), ""))
     try:
@@ -337,7 +344,8 @@ def run_calibration(responses: Sequence[Response], opts: CalibrationOptions) -> 
     except ValueError as exc:
         out.warnings.append(str(exc))
         return out
-    std_values, blank_values, sample_values, out.y_unit, norm_warnings = normalise_values(opts.normalise, std, blanks, samples, out.y_unit)
+    std_values, blank_values, sample_values, out.y_unit, norm_warnings = normalise_values(opts.normalise, std, blanks, samples + unspiked_rows, out.y_unit)
+    sample_values, unspiked_values = sample_values[:len(samples)], sample_values[len(samples):]
     out.warnings += norm_warnings
     out.x, out.y = np.array(xs, float), np.array(std_values, float)
     out.groups = [r.group for r in std]
@@ -356,6 +364,7 @@ def run_calibration(responses: Sequence[Response], opts: CalibrationOptions) -> 
         if out.y_unit == "V":                                   # the electrode routines work in mV
             out.y, out.blanks, out.y_unit = out.y * 1000.0, out.blanks * 1000.0, "mV"
             sample_values = [v * 1000.0 for v in sample_values]
+            unspiked_values = [v * 1000.0 for v in unspiked_values]
         if not _ise_calibration(out, opts):
             return out
         key, all_fits = cal.LOGLIN, out.fits
@@ -411,27 +420,47 @@ def run_calibration(responses: Sequence[Response], opts: CalibrationOptions) -> 
 
     # quantify samples with the chosen model
     use_fit = out.fit if out.fit.ok else all_fits[cal.LINEAR]
-    for r, value in zip(samples, sample_values):
+
+    def quantify(r: Response, value: float, spike: bool = True) -> SampleResult:
         s = SampleResult(r.source_label or r.id, value, group=r.group)
         s.conc, s.se = cal.predict_concentration(use_fit, value)
         iv = cal.prediction_interval(use_fit, value)
         s.lo, s.hi, s.ci_method = iv.lo, iv.hi, iv.method
-        if r.conc is not None:
+        if spike and r.conc is not None:                         # the typed concentration is what was added; it means nothing for an unspiked sample
             try:
                 s.expected = conc_to(r.conc, r.conc_unit, out.conc_unit)
             except ValueError:
                 pass
-        if math.isfinite(s.conc) and s.expected:
-            s.recovery_pct = s.conc / s.expected * 100.0
         if not math.isfinite(s.conc):
             out.warnings.append(f"Sample “{s.label}”: the response is outside what the {cal.MODEL_LABELS[key]} model can invert.")
         elif out.ise is not None:
             out.warnings += _ise_sample_remarks(s, out.ise, out.conc_unit)
         else:
             out.warnings += _extrapolation_remark(out, s)
+        return s
+
+    for r, value in zip(unspiked_rows, unspiked_values):
+        out.unspiked.append(quantify(r, value, spike=False))
+    found = [s.conc for s in out.unspiked if math.isfinite(s.conc)]
+    if found:
+        out.background = float(np.mean(found))
+        out.background_sd = float(np.std(found, ddof=1)) if len(found) > 1 else NAN
+        if math.isfinite(out.lod) and out.background < out.lod:
+            out.warnings.append(f"The unspiked sample reads {cal_g(out.background)} {out.conc_unit}, below the detection limit ({cal_g(out.lod)} {out.conc_unit}): "
+                                "it cannot be told from zero, so it is subtracted as measured (not below zero) and the recovery is less certain.")
+    elif out.unspiked:
+        out.warnings.append("The unspiked sample could not be read from the calibration, so no background is subtracted.")
+    background = max(out.background, 0.0) if math.isfinite(out.background) else 0.0
+    for r, value in zip(samples, sample_values):
+        s = quantify(r, value)
+        if math.isfinite(s.conc) and s.expected:
+            s.recovery_pct = (s.conc - background) / s.expected * 100.0
         out.samples.append(s)
+    if out.unspiked and found and out.samples and not any(math.isfinite(s.expected) and s.expected for s in out.samples):
+        out.warnings.append(f"The unspiked sample reads {cal_g(out.background)} {out.conc_unit}, but no sample has an amount added: type the amount added into Conc "
+                            "of each spiked sample to get its recovery.")
     if out.samples and any(math.isfinite(s.recovery_pct) for s in out.samples):
-        out.recovery = studies.recovery([(s.label, s.expected, s.conc) for s in out.samples if math.isfinite(s.recovery_pct)])
+        out.recovery = studies.recovery([(s.label, s.expected, s.conc - background) for s in out.samples if math.isfinite(s.recovery_pct)])
     if out.samples and any(r.group != out.samples[0].group for r in std) and not opts.group:
         out.warnings.append("Standards from several electrodes are pooled; select one electrode for a cleaner calibration.")
     return out

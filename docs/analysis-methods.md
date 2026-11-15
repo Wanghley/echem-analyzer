@@ -87,6 +87,11 @@ manufacturers' file descriptions and tested on synthetic files only.
 * **Standards to check** are found on the line through *every* standard, not the range line: a bad standard is often what shortens the detected range, so it would
   be outside the range line and go unnoticed.
 
+* **Spike recovery.** Recovery % = 100·(found − unspiked) ÷ added. *Found* is the spiked sample read off the calibration, *added* is the concentration typed in
+  its Conc, and *unspiked* is the mean reading of the responses with Role *unspiked* (the same sample before the spike; not below zero). Without an unspiked
+  response it is found ÷ added, which is right for a clean matrix such as buffer but counts any analyte already in a real sample as recovered. A background below
+  the detection limit is subtracted as measured and flagged.
+
 ## Calibration diagnostics and intervals
 
 For linear and log-linear calibrations (`calibration.diagnostics`, `calibration.prediction_interval`):

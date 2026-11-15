@@ -12,6 +12,10 @@ uses [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`, tagged `vM
   in the macOS disk image, the Windows zip (and shown by the installer) and the Debian package.
 
 ### Fixed
+- **Spike recovery in real samples.** Recovery was found ÷ added, so analyte already in a sample (CSF, sweat, serum) counted as recovered and inflated it: 2 µM already there
+  plus 10 µM added, 9.6 µM of it found, read 116 % instead of 96 %. Set the Role of the unspiked measurement to the new **unspiked** (replicates are averaged) and the
+  recovery is (found − unspiked) ÷ added; the sample table lists it, the report says how the recovery was made, and a background below the detection limit is flagged.
+  Without an unspiked response nothing changes.
 - **One LOD factor, and a project keeps its own.** A standard-addition analysis started from 3.3σ/S while the sensor study used 3σ/S, and the study report, the variant
   comparison and the datasheet took the factor from *this computer's* Settings (or ignored it), so the same project could report different detection limits on two
   computers, or on one datasheet and one report. The factor in *Settings ▸ Analysis* (3 by default) is now the starting value of every new analysis, a project stores the

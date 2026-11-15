@@ -210,7 +210,8 @@ class ResponsesPanel(QWidget):
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.table.itemChanged.connect(self._edited)
         self.table.setToolTip("Role: standard = a calibration point, blank = a measurement without analyte (sets σ), "
-                              "sample = an unknown (its concentration is predicted; an expected concentration gives a recovery).")
+                              "sample = an unknown (its concentration is predicted; the concentration you added gives a recovery), "
+                              "unspiked = the same sample before anything was added (its reading is subtracted before a recovery is computed).")
         card.body.addWidget(self.table, 1)
         self.empty = hint("The table is empty. Open the Analysis tab, run an analysis on a measurement and press “Add to study”.")
         card.body.addWidget(self.empty)
@@ -1037,7 +1038,8 @@ class RecoveryPanel(_Panel):
         super().__init__(session, n_kpis=2)
         self.calibration = calibration
         self.form.addRow(hint("Uses the calibration chosen on the Calibration tab. Mark a response's Role as “sample” and, for a spike, type the "
-                              "concentration you added as its Conc: the recovery is found ÷ expected."))
+                              "concentration you added as its Conc: the recovery is found ÷ added. If the sample already holds some analyte, also measure it "
+                              "without the spike and set that response's Role to “unspiked”: the recovery is then (found − unspiked) ÷ added."))
         self.refresh()
 
     def refresh(self) -> None:
