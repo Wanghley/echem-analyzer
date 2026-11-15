@@ -263,8 +263,6 @@ QLabel#VersionTag {{ color: {p.faint}; font-size: 11px; font-weight: 600; }}
 QLabel#DropHint {{ color: {p.faint}; font-size: 12px; }}
 QLabel#TileGlyph {{ background: transparent; }}
 QLabel#TileName {{ font-size: 12.5px; font-weight: 600; color: {p.text}; background: transparent; }}
-QFrame#PageFooter {{ background: {p.surface}; border: none; border-top: 1px solid {p.border}; }}
-QFrame#PageFooter QLabel {{ background: transparent; }}
 QLabel#Signature {{ color: {p.muted}; font-size: 12px; background: transparent; }}
 QPushButton#UpdateBadge {{ background: {p.accent_soft}; color: {p.accent}; border: 1px solid {p.accent}; border-radius: 12px;
                            padding: 4px 13px 4px 9px; font-weight: 600; font-size: 12px; }}

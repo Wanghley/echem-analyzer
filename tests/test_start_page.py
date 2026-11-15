@@ -4,10 +4,10 @@ The page is tested on its own where a click would otherwise open a real (modal) 
 """
 
 import pytest
-from PySide6.QtWidgets import QLabel, QPushButton
+from PySide6.QtWidgets import QFrame, QLabel, QPushButton
 
-from echem_analyzer import __version__, about, theme
-from echem_analyzer.gui import welcome
+from echem_analyzer import __version__, theme
+from echem_analyzer.gui import support, welcome
 from helpers import make_window
 
 
@@ -70,16 +70,14 @@ def test_the_column_is_centred_and_no_wider_than_it_needs_to_be(qapp, win, size)
         assert 0.5 <= above / below <= 1.1, (size, above, below)
 
 
-def test_the_footer_stays_in_view_and_is_just_the_signature_and_links(win):
+def test_the_start_page_has_no_always_on_footer_or_signature(win):
     wp = win.welcome
-    parent = wp.strip.parentWidget()
-    while parent is not None and parent is not wp.scroll:
-        parent = parent.parentWidget()
-    assert parent is None                                                        # outside the scroll area: it never scrolls away
-    assert wp.strip.isVisible() and wp.strip.signature.plain_text() == "Made with ♥ by Wanghley Soares Martins"
-    buttons_in_strip = [b for b in wp.strip.findChildren(QPushButton)]
-    assert len(buttons_in_strip) == len(about.SOCIALS) and all(b.objectName() == "IconLink" for b in buttons_in_strip)
-    assert not any(b.objectName() == "Coffee" for b in wp.findChildren(QPushButton))      # the toolbar button is not repeated
+    assert not hasattr(wp, "strip") and wp.findChild(QFrame, "PageFooter") is None          # nothing sits under the scrolling page
+    assert not any("Made with" in lab.text() for lab in wp.findChildren(QLabel))
+    assert not any(b.objectName() in ("IconLink", "Coffee") for b in wp.findChildren(QPushButton))   # the links live in About and the toolbar
+    assert not hasattr(support, "AuthorStrip")
+    sig = support.Signature()                                                                # the signature is still in the About window
+    assert sig.plain_text() == "Made with ♥ by Wanghley Soares Martins"
 
 
 def test_the_page_never_forces_the_window_wider_than_the_work_area_needs(win):

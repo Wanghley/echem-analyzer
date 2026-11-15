@@ -131,11 +131,10 @@ every plot follow it, and the choice is remembered. Rarely used settings sit in 
 
 The **start page** (shown until data is loaded, and any time through *Home*) is one quiet, centred column: the name and version (with an
 update notice when there is one), three ways in (open a project, add files, add a folder, each with its keyboard shortcut), a row of topics
-that open the matching chapter of the guide, and links to the guide, shortcuts, settings and About. A footer with the signature and links stays
-in view. **Recent projects** are under *File ▸ Open recent* (as many as *Settings ▸ Files and storage* allows; *Clear menu* empties the list),
+that open the matching chapter of the guide, and links to the guide, shortcuts, settings and About. **Recent projects** are under *File ▸ Open recent* (as many as *Settings ▸ Files and storage* allows; *Clear menu* empties the list),
 and an open project shows in the **Project** panel on the left: its name, an unsaved marker, where it is saved, and the files it holds.
 
-The start page footer (**Made with ♥ by Wanghley Soares Martins**) and the **About** window (*Help ▸ About Echem Analyzer*) carry the author's links, and the toolbar
+The **About** window (*Help ▸ About Echem Analyzer*, with the signature **Made with ♥ by Wanghley Soares Martins**) carries the author's links, and the toolbar
 always has a **Buy me a coffee** button; it opens a small card with the link. The card also slides in once when the app starts;
 close it with *Maybe later*, or choose *Don't show this at startup* (the same switch is in *Settings ▸ Files and storage*). The card never
 blocks the window and the button stays either way.

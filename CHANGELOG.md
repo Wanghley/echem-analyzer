@@ -5,6 +5,14 @@ uses [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`, tagged `vM
 
 ## [Unreleased]
 
+### Changed
+- **New app icon** (a dark tile with an "E" drawn from voltammogram curves) in the app, the Dock and window icon, the start page, About and reports, and the
+  macOS, Windows and Linux packages. The Windows icon now has all its sizes (16–256 px).
+
+### Removed
+- The always-visible footer of the start page (the signature and the author's social icons). The signature stays in the About window, and the links in
+  About, the Help menu and the toolbar's coffee button.
+
 ## [0.6.0] - 2026-11-14
 
 Tools for the bench, for sensor design and for building prototypes: more instruments, checks on every file, calculators, electrode and wearable

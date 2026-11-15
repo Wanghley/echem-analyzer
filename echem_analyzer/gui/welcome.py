@@ -13,7 +13,6 @@ from PySide6.QtWidgets import (
 )
 
 from .. import __version__, theme
-from .support import AuthorStrip
 from .ui_kit import Card
 
 # (title, one line, guide topic, icon, short name shown on the tile): each tile opens the matching part of the guide
@@ -141,14 +140,6 @@ class WelcomePage(QWidget):
         self.scroll.setWidget(page)
         outer.addWidget(self.scroll, 1)
 
-        foot = QFrame()
-        foot.setObjectName("PageFooter")
-        foot.setAttribute(Qt.WA_StyledBackground, True)
-        foot_lay = QVBoxLayout(foot)
-        foot_lay.setContentsMargins(24, 10, 24, 10)
-        self.strip = AuthorStrip()
-        foot_lay.addWidget(self.strip)
-        outer.addWidget(foot)
 
         theme.bus.changed.connect(self.restyle)
         self.restyle()
