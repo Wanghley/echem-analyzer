@@ -6,6 +6,8 @@ uses [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`, tagged `vM
 ## [Unreleased]
 
 ### Added
+- **Old projects are tested.** A project written by 0.4.0, 0.5.0, 0.5.1, 0.5.2 and 0.6.0 (made by each release's own code) is opened by the test suite with everything checked: the data,
+  the settings, the sensor study and the report, in the window and after saving again. Project loading also has a migration step for the day the format changes.
 - **An error log and "Copy diagnostics".** The installed app has no console, so an exception inside a window, a Qt warning or a hard crash left no trace. The app now keeps a small
   rotating log (and a `crash.log`) in its folder next to the presets, an unexpected error shows a dialog with the details instead of vanishing, and **Copy diagnostics**
   (in that dialog and in *Help ▸ About*, next to *Open log folder*) copies the version information, the error and the end of the log for a bug report. Nothing is sent anywhere.

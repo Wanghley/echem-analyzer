@@ -43,10 +43,17 @@ Versions follow [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.PATCH`)
 To release:
 
 1. Bump `__version__`; move the *Unreleased* notes in `CHANGELOG.md` under `## [X.Y.Z] - YYYY-MM-DD` (and add the link at the bottom); set `version` and `date-released` in `CITATION.cff` to the same (a test fails if they disagree, so people always cite the version they ran).
-2. Commit both: `git commit -am "chore(release): X.Y.Z"`.
-3. `scripts/release.sh X.Y.Z --push`: pushing the tag also starts the installer build and the GitHub Release (see *Building the installers*). It checks you are on a clean `main`, that the version and the changelog agree and that the tag is new,
+2. Write the release's sample project, from the tagged tree (`uv run python scripts/make_sample_project.py`: it writes `tests/fixtures/projects/sample_vX_Y_Z.echemproj` with that
+   version's own code) and `git add` it. `tests/test_old_projects.py` opens every sample with the current code, so a project saved by this release is still readable by every later
+   one, and it fails if a release in the changelog has no sample. (To write one for an older tag, run the script from a worktree of it: `PYTHONPATH=<worktree> python scripts/make_sample_project.py`.)
+3. Commit both: `git commit -am "chore(release): X.Y.Z"`.
+4. `scripts/release.sh X.Y.Z --push`: pushing the tag also starts the installer build and the GitHub Release (see *Building the installers*). It checks you are on a clean `main`, that the version and the changelog agree and that the tag is new,
    runs the tests, creates the annotated tag with the changelog section as its message and pushes `main` and that tag.
    Without `--push` it only tags; the commit to publish is printed.
+
+Changing what a project file holds: adding an optional field needs nothing (`from_dict` ignores what it does not know and fills in defaults, so old files open and
+new files still open in an older release, which just ignores the field). A change an old reader could not cope with (a renamed or re-meant field) bumps `VERSION` in
+`echem_analyzer/project.py` and needs a step in `MIGRATIONS` that upgrades the previous format; a test fails until it is there.
 
 Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/): `feat` (minor bump), `fix` (patch), `feat!` or a
 `BREAKING CHANGE:` footer (major), and `docs`, `test`, `chore`, `build`, `refactor` for the rest.

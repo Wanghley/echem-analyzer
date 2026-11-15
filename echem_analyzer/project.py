@@ -23,7 +23,7 @@ import os
 import zipfile
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import numpy as np
 
@@ -35,12 +35,30 @@ from .reporting import csv_text, cv_cycle_table, cv_summary_rows, safe_name, ste
 
 FORMAT = "echem-analyzer-project"
 VERSION = 1
+# How an old project becomes a current one.  ``MIGRATIONS[n]`` upgrades a document from format n to n + 1, in place, and ``load_project``
+# applies them in order.  Bump VERSION only for a change that a reader of the old format could not cope with (a renamed or re-meant
+# field).  Adding an optional field needs no bump: ``from_dict`` ignores what it does not know and fills in defaults, which is how every
+# release so far has stayed compatible (tests/test_old_projects.py opens a file written by each of them).
+MIGRATIONS: dict[int, Callable[[dict], None]] = {}
 SUFFIX = ".echemproj"
 MAX_MEMBER_BYTES = 512 * 1024 * 1024          # refuse absurd archive members (zip bombs)
 
 
 class ProjectError(Exception):
     """A project file could not be read; the message is meant for the user."""
+
+
+def migrate(doc: dict) -> dict:
+    """Bring a project document of any supported format up to :data:`VERSION` (in place); returns it."""
+    version = doc["version"]
+    while version < VERSION:
+        step = MIGRATIONS.get(version)
+        if step is None:
+            raise ProjectError(f"this project uses an old format ({version}) that this version cannot upgrade.")
+        step(doc)
+        version += 1
+        doc["version"] = version
+    return doc
 
 
 # --------------------------------------------------------------------------- helpers
@@ -242,9 +260,12 @@ def load_project(path: str | Path) -> ProjectData:
         if not isinstance(doc, dict) or doc.get("format") != FORMAT:
             raise ProjectError(f"{path.name} is not an Echem Analyzer project.")
         version = doc.get("version")
-        if not isinstance(version, int) or version > VERSION:
+        if not isinstance(version, int) or isinstance(version, bool) or version < 1:
+            raise ProjectError(f"{path.name}: the project format version ({version!r}) is not valid.")
+        if version > VERSION:
             raise ProjectError(
                 f"{path.name} was saved by a newer version of Echem Analyzer (format {version}); please update.")
+        migrate(doc)
 
         try:
             npz = np.load(io.BytesIO(_read_member(z, "data/curves.npz")), allow_pickle=False)

@@ -16,3 +16,5 @@ dist/
 # Instrument data and saved projects can hold unpublished research data: keep them out of the repository
 *.pssession
 *.echemproj
+# ... except the synthetic samples that prove old projects still open (written by scripts/make_sample_project.py, no research data in them)
+!tests/fixtures/projects/*.echemproj
