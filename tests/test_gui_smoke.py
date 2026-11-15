@@ -18,10 +18,10 @@ from echem_analyzer.reporting import analysis_dir_for
 from helpers import fill_additions, find_ca, make_window, shot
 
 
-def test_full_workflow(qapp, workdir, tmp_path):
+def test_full_workflow(qapp, real_workdir, tmp_path):
     win = make_window(tmp_path)
     win.show()
-    win.load_paths([workdir])
+    win.load_paths([real_workdir])
     ca = win.ca_tab
 
     # ---- everything loaded, CA run auto-selected with 5 detected steps
@@ -129,7 +129,7 @@ def test_full_workflow(qapp, workdir, tmp_path):
 
     (tmp_path / "second").mkdir()
     win2 = make_window(tmp_path / "second")
-    win2.load_paths([workdir])
+    win2.load_paths([real_workdir])
     s2 = win2.session.get_settings(find_ca(win2, "2026-11-02 B2 GY data.csv"))
     assert s2.step_times == pytest.approx(ca.s.step_times)
     assert s2.step_volumes_ul == ca.s.step_volumes_ul

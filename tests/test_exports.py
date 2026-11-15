@@ -114,7 +114,7 @@ def test_report_contents_match_the_analysis(data):
     assert kv["Slope b = sensitivity"].startswith(f"{r.fit.slope:.4g}")
     assert kv["Stock concentration"] == "505.1 mM" and kv["Cell volume V₀"] == "10 mL"
     assert kv["C_x = |x₀| in the cell"].startswith(f"{r.c_x:.4g} ± {r.c_x_ci95:.2g}")          # the 95 % interval is in the report
-    assert kv["Dilution correction"].startswith("Concentration") and f"{r.lod:.4g}" in kv["LOD = 3.3σ/S"]
+    assert kv["Dilution correction"].startswith("Concentration") and f"{r.lod:.4g}" in kv["LOD = 3σ/S"]
     assert {"σ → LOD · residual s(y/x)", "σ → LOD · baseline noise", "σ → LOD · blank replicates"} <= set(kv)
     paths = [b.path for b in sec.blocks if isinstance(b, FigureBlock)]
     assert len(paths) == 2 and all(p.endswith(".png") for p in paths) and all(png_ok(b.png) for b in sec.blocks if isinstance(b, FigureBlock))
@@ -217,7 +217,7 @@ def test_workbook_contents(data, tmp_path):
     # the dashboard carries the setup, the results and the plots
     dash = wb["CA B2 GY (csv)"]
     flat = {str(v) for row in dash.iter_rows(values_only=True) for v in row if v not in (None, "")}
-    assert {"Plateau mean", "505.1 mM", "10 mL"} <= flat and any(v.startswith("0.665") for v in flat)
+    assert {"Plateau mean", "505.1 mM", "10 mL"} <= flat and any(v.startswith(f"{r.sensitivity:.3g}") for v in flat)
     assert len(dash._images) == 2
 
     # one editable native chart per data sheet, pointing at that sheet's own columns

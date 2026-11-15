@@ -26,12 +26,12 @@ def randles_spectrum(rct=1000.0, rs=100.0, q=2e-6, n=0.9, npts=50, noise=0.0, se
     return f, z
 
 
-def write_pstrace_csv(path: Path, curves: list[tuple[str, np.ndarray, np.ndarray, str, str]]) -> None:
+def write_pstrace_csv(path: Path, curves: list[tuple[str, np.ndarray, np.ndarray, str, str]], exported: str = "2026-11-03 10:00:00") -> None:
     """curves: (full title 'Technique: curve', x, y, x_unit, y_unit) in the UTF-16 PSTrace CSV layout."""
     n = max(len(c[1]) for c in curves)
     ncol = 2 * len(curves)
     row = lambda cells: ",".join(cells)                                        # noqa: E731
-    lines = ["Date and time:,2026-11-03 10:00:00", "Notes:", "," * (ncol - 1)]
+    lines = [f"Date and time:,{exported}", "Notes:", "," * (ncol - 1)]
     lines.append(row(sum(([c[0], ""] for c in curves), [])))
     lines.append(row(sum((["Date and time measurement:", "2026-11-03 09:00:00"] for _ in curves), [])))
     lines.append(row(sum(([c[3], c[4]] for c in curves), [])))
@@ -52,7 +52,7 @@ def write_pssession(path: Path, measurements: list[dict]) -> None:
     for m in measurements:
         curves = [{"Title": t, "XAxisDataArray": _arr(x, xu, "x", "Potential" if "Volt" in xu else "Time"),
                    "YAxisDataArray": _arr(y, yu, "i", "Current")} for t, x, y, xu, yu in m.get("curves", [])]
-        meas = {"Title": m["title"], "Method": f"METHOD_ID={m['method_id']}\r\nE=0\r\n" + "".join(f"{k}={v}\r\n" for k, v in m.get("method", {}).items()), "Curves": curves,
+        meas = {"Title": m["title"], "Method": f"METHOD_ID={m['method_id']}\r\n" + ("" if "E" in m.get("method", {}) else "E=0\r\n") + "".join(f"{k}={v}\r\n" for k, v in m.get("method", {}).items()), "Curves": curves,
                 "DataSet": {"Values": []}, "UTCTimeStamp": "639292523478891710"}
         if m.get("eis"):
             f, z = m["eis"]

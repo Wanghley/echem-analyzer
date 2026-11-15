@@ -166,10 +166,10 @@ def test_a6_pssession_names_its_run(data_dir):
     assert [r.title for r in runs] == ["A6 CV"]
 
 
-def test_b2_cycles_match_hand_inspection(data_dir):
+def test_b2_cycles_match_hand_inspection(real_data_dir):
     """Values read off the raw data: anodic peak ~0.173-0.183 V growing 8.9 -> 11.6 µA,
     cathodic peak ~-0.06 V of ~-10 .. -10.9 µA; still rising ~2.4 % at cycle 5."""
-    run = group_cv_runs(load_csv(data_dir / "2026-11-02 B2 GY data.csv").curves)[0]
+    run = group_cv_runs(load_csv(real_data_dir / "2026-11-02 B2 GY data.csv").curves)[0]
     res = analyze_run(run, CVSettings(scan_rate=0.05))
     assert [r.cycle for r in res] == [1, 2, 3, 4, 5]
     ipa = [r.i_pa for r in res]

@@ -26,9 +26,13 @@ ECHEM_SHOT_DIR=/some/dir uv run pytest tests/test_gui_smoke.py tests/test_gui_pr
 The suite also fails on any exception raised inside a Qt slot (PySide would otherwise print it and carry on), and the
 plot / report / project / workbook code is tested to run without Qt.
 
-Tests that need your real data use the sibling `Fabrication & Profilometry/2026-11-02 LPA GY CSF data` folder and are
-skipped if it is missing. GUI tests work on temporary copies, with their settings and presets redirected to a temp
-folder, so they never touch your data or your real configuration.
+The tests that read "a folder of PalmSens measurements" (projects, exports, the GUI workflows) use the `data_dir` / `workdir`
+fixtures: the sibling `Fabrication & Profilometry/2026-11-02 LPA GY CSF data` folder when it exists, otherwise a synthetic stand-in
+with the same file names, run titles and point counts (`tests/fake_lab.py`), so they run everywhere, CI included. Set
+`ECHEM_FAKE_LAB=1` to use the stand-in even when the real folder is there. The few tests that pin values read off the real instrument
+output (hand-inspected peak heights, a sensitivity worked out by hand) use `real_data_dir` / `real_workdir` and are skipped without
+the real folder. GUI tests work on temporary copies, with their settings and presets redirected to a temp folder, so they never
+touch your data or your real configuration.
 
 ## Versioning and releases
 

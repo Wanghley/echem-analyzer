@@ -12,10 +12,17 @@ DATA_DIR = (
 
 
 @pytest.fixture(scope="session")
-def data_dir() -> Path:
-    if not DATA_DIR.is_dir():
-        pytest.skip(f"real data folder not found: {DATA_DIR}")
-    return DATA_DIR
+def data_dir(tmp_path_factory) -> Path:
+    """A folder with the four measurement files the data-driven tests read.
+
+    On the developer's machine that is the real folder; everywhere else (CI, a fresh clone) a synthetic stand-in with the same names,
+    run titles, point counts and structure (see ``fake_lab``), so these tests never silently skip.  Set ``ECHEM_FAKE_LAB=1`` to use the
+    stand-in even when the real folder exists.
+    """
+    if DATA_DIR.is_dir() and not os.environ.get("ECHEM_FAKE_LAB"):
+        return DATA_DIR
+    from fake_lab import write_fake_lab
+    return write_fake_lab(tmp_path_factory.mktemp("lab") / "2026-11-02 stand-in data")
 
 
 import shutil  # noqa: E402
@@ -30,14 +37,33 @@ def qapp():
     return QApplication.instance() or QApplication([])
 
 
-@pytest.fixture()
-def workdir(tmp_path, data_dir) -> Path:
-    """Temporary copies of four real data files, so GUI tests never touch the real data folder."""
+def _copy_of(source: Path, tmp_path: Path) -> Path:
     d = tmp_path / "data"
     d.mkdir()
     for n in FILES:
-        shutil.copy(data_dir / n, d / n)
+        shutil.copy(source / n, d / n)
     return d
+
+
+@pytest.fixture()
+def workdir(tmp_path, data_dir) -> Path:
+    """Temporary copies of the four data files (real or stand-in), so GUI tests never touch the original folder."""
+    return _copy_of(data_dir, tmp_path)
+
+
+@pytest.fixture(scope="session")
+def real_data_dir() -> Path:
+    """The real measurement folder, for the few tests that pin values read off the real instrument output (hand-inspected peak
+    heights, a sensitivity worked out by hand).  They are skipped, loudly, where the folder is not available."""
+    if not DATA_DIR.is_dir():
+        pytest.skip(f"needs the real measurement folder (values pinned to real instrument output): {DATA_DIR}")
+    return DATA_DIR
+
+
+@pytest.fixture()
+def real_workdir(tmp_path, real_data_dir) -> Path:
+    """Temporary copies of the four real data files."""
+    return _copy_of(real_data_dir, tmp_path)
 
 
 import sys  # noqa: E402

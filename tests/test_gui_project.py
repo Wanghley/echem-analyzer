@@ -32,10 +32,10 @@ def critical_calls(monkeypatch) -> list:
 
 # ===================================================================== multi-cycle CV
 
-def test_cycle_analysis_on_real_data(qapp, workdir, tmp_path):
+def test_cycle_analysis_on_real_data(qapp, real_workdir, tmp_path):
     win = make_window(tmp_path / "w")
     win.show()
-    win.load_paths([workdir])
+    win.load_paths([real_workdir])
     cyc = win.cv_tab.cycles
 
     assert cyc.run_combo.count() == 4                                   # A6, B2 csv, B2 pssession, B5 csv
