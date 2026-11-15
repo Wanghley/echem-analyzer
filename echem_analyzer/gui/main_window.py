@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Iterable, Optional
 
 from PySide6.QtCore import QSize, Qt, QTimer, QUrl
-from PySide6.QtGui import QAction, QActionGroup, QDesktopServices, QIcon, QKeySequence
+from PySide6.QtGui import QAction, QActionGroup, QDesktopServices, QKeySequence
 from PySide6.QtWidgets import (
     QApplication, QDockWidget, QFileDialog, QFrame, QHBoxLayout, QLabel, QMainWindow, QMenu, QMessageBox, QSizePolicy,
     QPushButton, QStackedWidget, QTabWidget, QToolBar, QToolButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
@@ -62,7 +62,7 @@ class MainWindow(QMainWindow):
         self.updates = UpdateManager(self)
         app = QApplication.instance()
         theme.apply(app, str(self.session.qs.value("theme", "system")))
-        app.setWindowIcon(QIcon(theme.app_logo(128)))
+        app.setWindowIcon(theme.window_icon())
         app.styleHints().colorSchemeChanged.connect(self._on_system_scheme)
 
         self.tabs = QTabWidget()

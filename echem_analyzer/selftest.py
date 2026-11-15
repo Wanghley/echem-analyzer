@@ -62,6 +62,15 @@ def _imports(ctx):
     return f"{len(names)} modules"
 
 
+@step("bundled app icon")
+def _app_icon(ctx):
+    from PySide6.QtGui import QImage
+    from . import theme
+    img = QImage(str(theme.ICON_FILE))
+    assert not img.isNull() and img.width() == 256, f"the app icon picture is missing or unreadable ({theme.ICON_FILE})"
+    return f"{theme.ICON_FILE.name}, {img.width()}×{img.height()}"
+
+
 @step("trusted certificates for HTTPS")
 def _trust_store(ctx):
     from . import updater

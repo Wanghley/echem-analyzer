@@ -16,7 +16,8 @@ ICON = {"darwin": "icon.icns", "win32": "icon.ico"}.get(sys.platform)
 a = Analysis(
     [str(ROOT / "packaging" / "entry.py")],
     pathex=[str(ROOT)],
-    datas=collect_data_files("certifi"),         # cacert.pem: the CA list the update check trusts (the frozen app has no system one to rely on)
+    # cacert.pem: the CA list the update check trusts (the frozen app has no system one to rely on); the logo picture the app draws
+    datas=collect_data_files("certifi") + [(str(ROOT / "echem_analyzer" / "resources"), "echem_analyzer/resources")],
     # every module of the package, including ones only imported inside functions
     hiddenimports=collect_submodules("echem_analyzer"),
     # big things the app never uses (PyInstaller would otherwise follow some of them through optional imports)

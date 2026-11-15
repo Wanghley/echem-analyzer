@@ -42,14 +42,12 @@ def main(argv: list[str] | None = None) -> int:
     if len(argv) > 1 and (argv[1] in cli.COMMANDS or argv[1] in ("-h", "--help")):
         return cli.run(argv[1:])                       # a command: no window (Qt, if needed, runs offscreen)
 
-    from PySide6.QtGui import QIcon
-
     from . import theme
 
     app = _application_class()(argv)
     app.setApplicationName("Echem Analyzer")
     app.setOrganizationName("EchemAnalyzer")
-    app.setWindowIcon(QIcon(theme.app_logo(256)))
+    app.setWindowIcon(theme.window_icon())
 
     from .gui.main_window import MainWindow
 

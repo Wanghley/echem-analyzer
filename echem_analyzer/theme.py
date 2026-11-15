@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Optional
 
 from PySide6.QtCore import QByteArray, QObject, QRectF, Qt, Signal
-from PySide6.QtGui import QColor, QIcon, QPainter, QPalette, QPixmap
+from PySide6.QtGui import QColor, QIcon, QImage, QPainter, QPalette, QPixmap
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import QApplication, QStyleFactory
 
@@ -445,8 +445,44 @@ def icon(name: str, color: Optional[str] = None, size: int = 18) -> QIcon:
     return QIcon(pixmap(name, color, size))
 
 
-def app_logo(size: int = 64) -> QPixmap:
-    """Rounded accent tile carrying the pulse glyph: the app icon and the welcome-page mark."""
+ICON_FILE = Path(__file__).resolve().parent / "resources" / "app-icon.png"       # shipped inside the package (and the built app)
+_icon_image: Optional[QImage] = None
+
+
+def _packaged_icon() -> Optional[QImage]:
+    global _icon_image
+    if _icon_image is None:
+        _icon_image = QImage(str(ICON_FILE))
+    return None if _icon_image.isNull() else _icon_image
+
+
+def app_logo(size: int = 64, margin: float = 0.0) -> QPixmap:
+    """The app icon: the welcome-page mark, the About logo and the window icon.
+
+    ``margin`` leaves transparent space all round (a fraction of the size), which macOS expects of a Dock icon.  If the picture
+    cannot be read (it is a data file, so a broken install could lose it) the old drawn mark is used instead of a blank."""
+    icon = _packaged_icon()
+    if icon is None:
+        return _drawn_logo(size)
+    pm = QPixmap(size * 2, size * 2)
+    pm.setDevicePixelRatio(2.0)
+    pm.fill(Qt.transparent)
+    pt = QPainter(pm)
+    pt.setRenderHint(QPainter.Antialiasing)
+    pt.setRenderHint(QPainter.SmoothPixmapTransform)
+    m = size * margin
+    pt.drawImage(QRectF(m, m, size - 2 * m, size - 2 * m), icon)
+    pt.end()
+    return pm
+
+
+def window_icon() -> QIcon:
+    """The icon for windows and the Dock: with the transparent margin macOS icons have, edge to edge elsewhere."""
+    return QIcon(app_logo(256, margin=0.1 if is_mac() else 0.0))
+
+
+def _drawn_logo(size: int = 64) -> QPixmap:
+    """The fallback mark: a rounded accent tile carrying the pulse glyph."""
     p = _current
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 64 64">'
            f'<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B82F6"/>'

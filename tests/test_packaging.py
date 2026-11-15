@@ -5,7 +5,9 @@ the real packages; these tests make sure everything those steps consume is consi
 import configparser
 import importlib.util
 import json
+import math
 import re
+import shutil
 import stat
 import struct
 import sys
@@ -106,7 +108,7 @@ def test_deb_tree_layout_and_permissions(tmp_path):
     link = tree / "usr/bin/echem-analyzer"
     assert link.is_symlink() and str(link.readlink()) == "/opt/echem-analyzer/echem-analyzer"
     for rel in ("usr/share/applications/echem-analyzer.desktop", "usr/share/mime/packages/echem-analyzer.xml",
-                "usr/share/icons/hicolor/512x512/apps/echem-analyzer.png", "usr/share/icons/hicolor/scalable/apps/echem-analyzer.svg"):
+                "usr/share/icons/hicolor/512x512/apps/echem-analyzer.png", "usr/share/icons/hicolor/256x256/apps/echem-analyzer.png"):
         assert (tree / rel).is_file(), rel
     for p in tree.rglob("*"):
         if p.is_symlink():
@@ -119,7 +121,8 @@ def test_deb_tree_layout_and_permissions(tmp_path):
     control = (tree / "DEBIAN/control").read_text()
     assert "Version: 0.4.0" in control and "libc6 (>= 2.35)" in control
     size = int(re.search(r"Installed-Size: (\d+)", control).group(1))
-    assert size >= 5 and size < 100                                                    # KiB: the 5 kB library plus a few small files
+    shutil.rmtree(tree / "DEBIAN")                                                     # dpkg's size leaves out the control files
+    assert size >= 5 and size == math.ceil(build.dir_size(tree) / 1024)                 # KiB: what is in the tree, icons included, no more and no less
 
 
 # ===================================================================== Windows installer and the spec
@@ -167,7 +170,11 @@ def test_icons_are_complete_and_well_formed():
         assert icns[pos + 8:pos + 16] == b"\x89PNG\r\n\x1a\n"
         pos += length
     assert pos == len(icns) and kinds == [b"icp4", b"icp5", b"icp6", b"ic07", b"ic08", b"ic09", b"ic10"]
-    assert "<svg" in (ROOT / "assets/icon.svg").read_text()
+    master = (ROOT / "assets/icon-source.png").read_bytes()                                # what the others are generated from
+    assert master[:8] == b"\x89PNG\r\n\x1a\n" and min(struct.unpack(">II", master[16:24])) >= 1024
+    app_icon = (ROOT / "echem_analyzer/resources/app-icon.png").read_bytes()               # what the running app draws; it must ship in the package
+    assert app_icon[:8] == b"\x89PNG\r\n\x1a\n" and struct.unpack(">II", app_icon[16:24]) == (256, 256)
+    assert "echem_analyzer/resources" in (ROOT / "packaging/echem-analyzer.spec").read_text()        # and in the built app
 
 
 # ===================================================================== workflows
@@ -224,7 +231,7 @@ def test_the_selftest_runs_the_whole_app_and_reports_json(qapp, tmp_path):
     assert main(["echem-analyzer", "--selftest", str(out)]) == 0
     doc = json.loads(out.read_text(encoding="utf-8"))
     assert doc["ok"] and doc["version"] == echem_analyzer.__version__ and doc["frozen"] is False
-    assert [s["step"] for s in doc["steps"]] == ["import every module", "trusted certificates for HTTPS",
+    assert [s["step"] for s in doc["steps"]] == ["import every module", "bundled app icon", "trusted certificates for HTTPS",
                                                  "read instrument files and check them",
                                                  "compare variants, write a datasheet and a data package", "analyse, calibrate, report",
                                                  "write PDF, Excel and project file", "open the window and draw every tab"] and all(s["ok"] for s in doc["steps"])

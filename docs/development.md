@@ -65,7 +65,7 @@ an Excel workbook and a project, reads the project back and draws every tab, all
 (`QT_QPA_PLATFORM=offscreen echem-analyzer --selftest`). A missing library or plugin therefore fails the build, not the user.
 
 Files: `packaging/echem-analyzer.spec` (what goes into the bundle), `packaging/build.py` (the build), `packaging/windows/echem-analyzer.iss`
-(the Windows installer), `assets/` (the icon; `uv run python packaging/make_icons.py` regenerates the PNG, ICO and ICNS from `icon.svg`).
+(the Windows installer), `assets/` (the icon: `icon-source.png` is the master, and `uv run python packaging/make_icons.py` regenerates the PNG, ICO and ICNS from it, plus the 256 px picture the app draws, `echem_analyzer/resources/app-icon.png`; `icon.svg` is only a vector trace kept for reference).
 
 ### Releasing with GitHub Actions
 

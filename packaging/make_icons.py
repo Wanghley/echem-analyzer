@@ -1,10 +1,15 @@
-"""Render assets/icon.svg into the icon files each platform wants (needs PySide6; run when the SVG changes).
+"""Render the app icon from its master picture into the files each platform wants (needs PySide6; run when the master changes).
 
     uv run python packaging/make_icons.py
 
-Writes assets/icon.png (512 px, Linux and the README), assets/icon.ico (Windows, 16-256 px) and assets/icon.icns (macOS, 16-1024 px,
-with the transparent margin macOS icons have). The ICO and ICNS containers are written here directly (PNG payloads), so no platform tools
-are needed.
+The master is assets/icon-source.png (a large square-ish picture of the icon, transparent outside its rounded tile).  Writes
+assets/icon.png (512 px: Linux and the README), assets/icon.ico (Windows, 16-256 px), assets/icon.icns (macOS, 16-1024 px, with the
+transparent margin macOS icons have) and echem_analyzer/resources/app-icon.png (256 px: what the running app draws as its logo and
+window icon, so it must travel inside the package).  The ICO and ICNS containers are written here directly (PNG payloads), so no
+platform tools are needed.
+
+assets/icon.svg is a bitmap trace of the master (VTracer).  It is kept as a vector reference but is not used: it flattens the gradients and
+some renderers (Qt's included) reject parts of its path data, so nothing is rendered from it.
 """
 from __future__ import annotations
 
@@ -17,19 +22,25 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtCore import QBuffer, QByteArray, QIODevice, QRectF, Qt
 from PySide6.QtGui import QGuiApplication, QImage, QPainter
-from PySide6.QtSvg import QSvgRenderer
 
-ASSETS = Path(__file__).resolve().parents[1] / "assets"
+ROOT = Path(__file__).resolve().parents[1]
+ASSETS = ROOT / "assets"
+RESOURCES = ROOT / "echem_analyzer" / "resources"
 
 
-def render(svg: Path, size: int, margin: float = 0.0) -> bytes:
-    """PNG bytes of the SVG at ``size`` px, with a transparent ``margin`` (fraction of the size) on every side."""
+def render(master: QImage, size: int, margin: float = 0.0) -> bytes:
+    """PNG bytes of the master at ``size`` px, centred on a square canvas with a transparent ``margin`` (fraction of the size) all round.
+
+    The master need not be exactly square: it is fitted inside the canvas keeping its proportions, never stretched."""
     img = QImage(size, size, QImage.Format_ARGB32)
     img.fill(Qt.transparent)
+    inner = size * (1 - 2 * margin)
+    scale = inner / max(master.width(), master.height())
+    w, h = master.width() * scale, master.height() * scale
     p = QPainter(img)
     p.setRenderHint(QPainter.Antialiasing)
-    m = size * margin
-    QSvgRenderer(str(svg)).render(p, QRectF(m, m, size - 2 * m, size - 2 * m))
+    p.setRenderHint(QPainter.SmoothPixmapTransform)
+    p.drawImage(QRectF((size - w) / 2, (size - h) / 2, w, h), master)
     p.end()
     ba = QByteArray()
     buf = QBuffer(ba)
@@ -59,13 +70,19 @@ def write_icns(path: Path, pngs: dict[int, bytes]) -> None:
 
 
 def main() -> int:
-    app = QGuiApplication.instance() or QGuiApplication(sys.argv)         # noqa: F841 (the renderer needs an application)
-    svg = ASSETS / "icon.svg"
-    (ASSETS / "icon.png").write_bytes(render(svg, 512))
-    write_ico(ASSETS / "icon.ico", {n: render(svg, n) for n in (16, 24, 32, 48, 64, 128, 256)})
-    write_icns(ASSETS / "icon.icns", {n: render(svg, n, margin=0.1) for n in (16, 32, 64, 128, 256, 512, 1024)})
+    app = QGuiApplication.instance() or QGuiApplication(sys.argv)         # noqa: F841 (painting needs an application)
+    master = QImage(str(ASSETS / "icon-source.png"))
+    if master.isNull():
+        print("assets/icon-source.png is missing or unreadable", file=sys.stderr)
+        return 1
+    RESOURCES.mkdir(parents=True, exist_ok=True)
+    (ASSETS / "icon.png").write_bytes(render(master, 512))
+    (RESOURCES / "app-icon.png").write_bytes(render(master, 256))
+    write_ico(ASSETS / "icon.ico", {n: render(master, n) for n in (16, 24, 32, 48, 64, 128, 256)})
+    write_icns(ASSETS / "icon.icns", {n: render(master, n, margin=0.1) for n in (16, 32, 64, 128, 256, 512, 1024)})
     for f in ("icon.png", "icon.ico", "icon.icns"):
-        print(f"{f}: {(ASSETS / f).stat().st_size:,} bytes")
+        print(f"assets/{f}: {(ASSETS / f).stat().st_size:,} bytes")
+    print(f"echem_analyzer/resources/app-icon.png: {(RESOURCES / 'app-icon.png').stat().st_size:,} bytes")
     return 0
 
 

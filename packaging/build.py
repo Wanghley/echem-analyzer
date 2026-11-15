@@ -284,9 +284,9 @@ def make_deb_tree(tree: Path, app_dir: Path, version: str, arch: str, glibc: str
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(text, encoding="utf-8")
     icons = tree / "usr" / "share" / "icons" / "hicolor"
-    for sub, src in (("512x512/apps", "icon.png"), ("scalable/apps", "icon.svg")):
+    for sub, src in (("512x512/apps", ROOT / "assets" / "icon.png"), ("256x256/apps", ROOT / "echem_analyzer" / "resources" / "app-icon.png")):
         (icons / sub).mkdir(parents=True, exist_ok=True)
-        shutil.copy(ROOT / "assets" / src, icons / sub / f"{PACKAGE}{Path(src).suffix}")
+        shutil.copy(src, icons / sub / f"{PACKAGE}.png")
     _set_modes(tree)
     debian = tree / "DEBIAN"
     debian.mkdir()
