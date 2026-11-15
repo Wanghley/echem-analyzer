@@ -225,12 +225,15 @@ def cv_cycles(ax, run: CVRun, s: CVSettings, results: Sequence[CVCycleResult], p
 
 
 def cv_trends(fig, results: Sequence[CVCycleResult], s: CVSettings, p: Palette) -> None:
-    """Peak current and charge per cycle: shows whether the electrode is conditioned."""
+    """Peak current, charge and apparent capacitance per cycle (one panel each, one axis each): shows whether the electrode is conditioned."""
     fig.clear()
-    ax1 = fig.add_subplot(2, 1, 1)
-    ax2 = fig.add_subplot(2, 1, 2, sharex=ax1)
+    ax1 = fig.add_subplot(3, 1, 1)
+    ax2 = fig.add_subplot(3, 1, 2, sharex=ax1)
+    ax3 = fig.add_subplot(3, 1, 3, sharex=ax1)
     if not results:
         _note(ax1, "No cycles selected", p)
+        ax2.set_axis_off()
+        ax3.set_axis_off()
         return
     cyc = [r.cycle for r in results]
     st = summarize_stability(results, s.stability_tol)
@@ -251,19 +254,17 @@ def cv_trends(fig, results: Sequence[CVCycleResult], s: CVSettings, p: Palette) 
         ax2.plot(cyc, [r.q_anodic for r in results], "o-", color=p.trace, label="Q anodic")
         ax2.plot(cyc, [-r.q_cathodic for r in results], "s-", color=p.cx, label="|Q cathodic|")
         ax2.set_ylabel("Charge (µC)")
-        ax3 = ax2.twinx()
-        ax3.spines["right"].set_visible(True)
-        ax3.plot(cyc, [r.capacitance for r in results], "d--", color=p.extrap, label="C apparent")
-        ax3.set_ylabel("C apparent (µF)", color=p.extrap)
-        ax3.grid(False)
-        h1, l1 = ax2.get_legend_handles_labels()
-        h2, l2 = ax3.get_legend_handles_labels()
-        ax2.legend(h1 + h2, l1 + l2, loc="best")
+        ax2.legend(loc="best")
+        ax3.plot(cyc, [r.capacitance for r in results], "d-", color=p.extrap, label="C apparent")
+        ax3.set_ylabel("C apparent (µF)")
+        ax3.set_title("Apparent capacitance per cycle", loc="left", color=p.text)
     else:
         _note(ax2, "Enter the scan rate\nto get charge and capacitance", p)
+        ax3.set_axis_off()
     ax2.set_title("Charge per cycle", loc="left", color=p.text)
-    ax2.set_xlabel("Cycle")
-    ax2.xaxis.set_major_locator(MaxNLocator(integer=True))
+    ax2.tick_params(labelbottom=False)
+    ax3.set_xlabel("Cycle")
+    ax3.xaxis.set_major_locator(MaxNLocator(integer=True))
 
 
 def cv_overlay(ax, curves: Sequence[Curve], p: Palette, by_file: bool = False, files: Sequence[str] = (),

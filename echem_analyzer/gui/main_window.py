@@ -42,6 +42,7 @@ PROJECT_FILTER = f"Echem Analyzer project (*{SUFFIX});;All files (*)"
 
 SAVE, DISCARD, CANCEL = "save", "discard", "cancel"
 PAGE_WELCOME, PAGE_WORK = 0, 1
+START_HINT = "Open a project, or add data files (or drop them onto the window)."
 
 
 @contextmanager
@@ -113,7 +114,7 @@ class MainWindow(QMainWindow):
         theme.bus.changed.connect(self._on_theme_changed)
         self._on_files_changed()
         self._update_title()
-        self.statusBar().showMessage("Open a project, or add data files (or drop them onto the window).")
+        self.statusBar().showMessage(START_HINT)
 
         for tab, prefix in ((self.measurements_tab, "measurements"), (self.ca_tab, "ca"), (self.cv_tab, "cv"), (self.analysis_tab, "analysis"),
                             (self.electrode_tab, "electrode"), (self.study_tab, "study"), (self.compare_tab, "compare")):
@@ -227,6 +228,9 @@ class MainWindow(QMainWindow):
         v = self.menuBar().addMenu("&View")
         self.act_home = self._action(v, "Home", self.show_home, QKeySequence("Ctrl+Shift+H"))
         v.addSeparator()
+        self.act_tabs = [self._action(v, f"Go to {self.tabs.tabText(i)}", lambda i=i: self.show_tab(i), QKeySequence(f"Ctrl+{i + 1}"))
+                         for i in range(self.tabs.count())]
+        v.addSeparator()
         v.addAction(self.files_dock.toggleViewAction())
         self._action(v, "Reset panel sizes", self.reset_layout)
         appearance = v.addMenu("Appearance")
@@ -281,6 +285,7 @@ class MainWindow(QMainWindow):
         menu.addAction(self.act_pdf)
         menu.addAction(self.act_xlsx)
         menu.addAction(self.act_csv)
+        menu.addAction(self.act_package)
         self.export_btn.setMenu(menu)
         tb.addWidget(self.export_btn)
 
@@ -437,6 +442,13 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(f"Closed “{name}”.")
         return True
 
+    def show_tab(self, index: int) -> None:
+        """Ctrl/⌘ + 1…7: go to a tab (and back to the work from the start page).  Nothing to show before anything is loaded."""
+        if not self.session.files or not 0 <= index < self.tabs.count():
+            return
+        self.stack.setCurrentIndex(PAGE_WORK)
+        self.tabs.setCurrentIndex(index)
+
     def _on_files_changed(self) -> None:
         self._rebuild_file_tree()
         has = bool(self.session.files)
@@ -450,8 +462,10 @@ class MainWindow(QMainWindow):
         self.tb_home.setEnabled(has)
         self.act_home.setEnabled(has)
         self._update_close_enabled()
-        for a in (self.act_pdf, self.act_xlsx, self.act_csv):
+        for a in (self.act_pdf, self.act_xlsx, self.act_csv, self.act_package):
             a.setEnabled(has)
+        if has and self.statusBar().currentMessage() == START_HINT:
+            self.statusBar().clearMessage()            # "open a project or add files" is no longer true
         self.export_btn.setEnabled(has)
         n_ca, n_cv = len(self.session.ca_curves()), len(self.session.cv_runs())
         n_files, n_meas = len(self.session.files), len(self.session.all_curves())

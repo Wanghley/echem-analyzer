@@ -189,7 +189,7 @@ class PeakAnalyzer(Analyzer):
         axc.axhline(0, color=p.border_strong, lw=0.9)
         axc.axvline(r.e_peak, color=p.cx, lw=1.0, ls=":")
         axc.set_xlabel("Potential (V)")
-        axc.set_ylabel("Corrected")
+        axc.set_ylabel(f"Corrected ({curve.y_unit})")
         axc.set_xlim(ax.get_xlim())
 
 

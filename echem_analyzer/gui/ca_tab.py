@@ -474,8 +474,12 @@ class CATab(QWidget):
 
     def _show_empty(self) -> None:
         self.ax_ca.clear()
-        self.ax_ca.text(0.5, 0.5, "Open a data file\n(File → Add data files…, or drag it onto this window)",
-                        ha="center", va="center", transform=self.ax_ca.transAxes, color="#6b7280")
+        if self.session.files:                      # something is loaded, just not a standard-addition run
+            message = ("None of the loaded measurements is a standard-addition (chronoamperometry) run\n"
+                       "(the other tabs show what is loaded, or add a file with a CA run)")
+        else:
+            message = "Open a data file\n(File → Add data files…, or drag it onto this window)"
+        self.ax_ca.text(0.5, 0.5, message, ha="center", va="center", transform=self.ax_ca.transAxes, color=theme.current().muted)
         self.ax_ca.set_axis_off()
         self.ca_plot.redraw()
         self.cal_plot.fig.clear()

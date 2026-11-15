@@ -72,7 +72,7 @@ def test_cycle_tab_windows_baseline_and_scan_rate(qapp, workdir, tmp_path):
     assert "scan rate" in [t.get_text() for t in cyc.trend_plot.fig.axes[1].texts][0]
     cyc.rate.setValue(0.05)
     assert cyc.s.scan_rate == 0.05 and np.isfinite(cyc.results[1].capacitance)
-    assert len(cyc.trend_plot.fig.axes) == 3                                    # charge axis + twin capacitance axis
+    assert len(cyc.trend_plot.fig.axes) == 3                                    # peak current, charge and capacitance, one axis each
 
     raw = [r.i_pa for r in cyc.results]
     cyc.chk_an.setChecked(True)                                                  # restrict -> starts as the full range

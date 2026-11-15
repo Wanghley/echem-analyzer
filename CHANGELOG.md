@@ -6,6 +6,7 @@ uses [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`, tagged `vM
 ## [Unreleased]
 
 ### Added
+- **Ctrl/⌘ + 1 … 7 go to the tabs** (also in the View menu), and **Export data package** is in the toolbar's Export menu with the other exports.
 - **Old projects are tested.** A project written by 0.4.0, 0.5.0, 0.5.1, 0.5.2 and 0.6.0 (made by each release's own code) is opened by the test suite with everything checked: the data,
   the settings, the sensor study and the report, in the window and after saving again. Project loading also has a migration step for the day the format changes.
 - **An error log and "Copy diagnostics".** The installed app has no console, so an exception inside a window, a Qt warning or a hard crash left no trace. The app now keeps a small
@@ -17,6 +18,9 @@ uses [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`, tagged `vM
   in the macOS disk image, the Windows zip (and shown by the installer) and the Debian package.
 
 ### Fixed
+- **Small things in the window.** The start-page hint ("Open a project, or add data files…") no longer stays in the status bar after data is loaded; an empty standard-addition tab says that
+  none of the loaded measurements is a CA run (instead of asking you to open a file you have already opened) and uses the theme's colour; the corrected-signal axis in the peak analysis
+  has its unit; and the peak current, charge and apparent capacitance of a CV run are three plots with an axis each, instead of charge and capacitance sharing one plot with two axes.
 - **The effective capacitance of an impedance fit is named after the formula it uses.** It was labelled "Brug" but computed (Q·Rct^(1−n))^(1/n), which is the Hsu–Mansfeld
   value (time constants distributed normal to the electrode). The analysis now shows both, *C effective (Hsu–Mansfeld)* and *C effective (Brug)*, the latter being
   Q^(1/n)·(1/Rs + 1/Rct)^((n−1)/n) for time constants distributed along the surface. The number sent to the study is unchanged (Hsu–Mansfeld).

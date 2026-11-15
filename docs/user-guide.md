@@ -98,6 +98,7 @@ A **project** is one self-contained `.echemproj` file (a zip archive) holding:
 | Project info… | name, electrode, analyte, matrix, notes |
 | Close project | `Ctrl/⌘+W`: asks about unsaved changes, then returns to the start page |
 | Home (View menu, toolbar) | `Ctrl/⌘+Shift+H`: the start page, **without** closing anything; *Return to project* brings you back |
+| Go to a tab (View menu) | `Ctrl/⌘+1` … `Ctrl/⌘+7`: Measurements, Standard addition, Voltammetry, Analysis, Electrode, Sensor study, Compare |
 | Add data files… / Add data folder… | `Ctrl/⌘+Shift+O`, `Ctrl/⌘+Alt+O` |
 | Export report (PDF)… / Export workbook (Excel)… | `Ctrl/⌘+E`, `Ctrl/⌘+Shift+E`: see below |
 | Export all results (CSV)… | writes the CSV results of every analysis you have opened into a folder |
