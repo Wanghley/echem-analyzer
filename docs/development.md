@@ -38,7 +38,7 @@ Versions follow [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.PATCH`)
 
 To release:
 
-1. Bump `__version__`; move the *Unreleased* notes in `CHANGELOG.md` under `## [X.Y.Z] - YYYY-MM-DD` (and add the link at the bottom).
+1. Bump `__version__`; move the *Unreleased* notes in `CHANGELOG.md` under `## [X.Y.Z] - YYYY-MM-DD` (and add the link at the bottom); set `version` and `date-released` in `CITATION.cff` to the same (a test fails if they disagree, so people always cite the version they ran).
 2. Commit both: `git commit -am "chore(release): X.Y.Z"`.
 3. `scripts/release.sh X.Y.Z --push`: pushing the tag also starts the installer build and the GitHub Release (see *Building the installers*). It checks you are on a clean `main`, that the version and the changelog agree and that the tag is new,
    runs the tests, creates the annotated tag with the changelog section as its message and pushes `main` and that tag.
@@ -71,7 +71,7 @@ Files: `packaging/echem-analyzer.spec` (what goes into the bundle), `packaging/b
 
 `.github/workflows/ci.yml` runs the tests on every push and pull request. `.github/workflows/release.yml` builds and publishes:
 
-1. Bump `__version__`, update `CHANGELOG.md`, commit (see *Versioning and releases*), then `scripts/release.sh X.Y.Z --push`.
+1. Bump `__version__`, update `CHANGELOG.md` and `CITATION.cff`, commit (see *Versioning and releases*), then `scripts/release.sh X.Y.Z --push`. After the bump run the whole test suite, not a subset.
 2. The pushed tag `vX.Y.Z` starts the workflow. It checks that the tag equals the version and that the changelog has a section for it,
    runs the tests, then builds on four GitHub runners (macOS Apple silicon, macOS Intel, Windows, Ubuntu 22.04), smoke-tests every
    package (the `.deb` is installed with `apt`, the Windows installer is run silently, and the installed program's self-test must pass)

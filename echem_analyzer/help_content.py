@@ -420,6 +420,16 @@ snapshot of the results. A save writes a temporary file first, so a crash cannot
         ("Inverse prediction", "Reading an unknown concentration off a fitted calibration, with its uncertainty."),
         ("Nernstian slope", "59.16 / z mV per decade of activity at 25 °C."),
     ], ("Term", "Meaning"))),
+    Topic("cite", "Reference", "License and how to cite", """
+<h2>License and how to cite</h2>
+<p>Echem Analyzer is free to use, share and modify under the <b>Echem Analyzer License</b>: the MIT License plus one condition. <b>If you use it in work that you
+publish or share outside your own organisation (an article, thesis, report, poster, datasheet, product documentation…), you must cite it</b>, naming the version
+you used. Use that stays inside your organisation and produces nothing published needs no citation. If you distribute a modified version, keep the license and
+the citation condition, and say it is modified.</p>
+<p>The reference is in <i>Help ▸ About</i>, where <b>Copy citation</b> and <b>Copy BibTeX</b> put it on the clipboard. It is also at the end of every report
+(<i>About this report</i>) and on every datasheet (<i>Cite as</i>), and <code>CITATION.cff</code> in the repository gives GitHub's <i>Cite this repository</i>
+button its BibTeX and APA. The version is the one the program shows, so cite the one you ran.</p>
+"""),
     Topic("limits", "Reference", "Limits and troubleshooting", """
 <h2>Limits and troubleshooting</h2>
 <ul>

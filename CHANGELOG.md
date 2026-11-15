@@ -5,6 +5,12 @@ uses [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`, tagged `vM
 
 ## [Unreleased]
 
+### Added
+- **A license.** The [Echem Analyzer License](LICENSE) is the MIT License with one added condition: work that you publish or share and that used the
+  software must cite it, with the version used (use that stays inside your own organisation needs no citation). `CITATION.cff` gives GitHub's *Cite this
+  repository* button; *Help ▸ About* has **Copy citation** and **Copy BibTeX**; every report says how to cite, and a datasheet has a "Cite as" row. The license is
+  in the macOS disk image, the Windows zip (and shown by the installer) and the Debian package.
+
 ### Changed
 - **New app icon** (a dark tile with an "E" drawn from voltammogram curves) in the app, the Dock and window icon, the start page, About and reports, and the
   macOS, Windows and Linux packages. The Windows icon now has all its sizes (16–256 px).

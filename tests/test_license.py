@@ -44,7 +44,7 @@ def test_the_citation_text_and_bibtex_name_the_author_the_version_and_the_addres
     b = about.bibtex("1.2.3")
     assert b.startswith("@misc{soares2026echem,") and "author = {Soares Martins, Wanghley}" in b and "version = {1.2.3}" in b and b.endswith("}")
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert "[Echem Analyzer License](LICENSE)" in readme and "CITATION.cff" in readme and "@misc{soares2026echem," in readme
+    assert "[Echem Analyzer License](LICENSE)" in readme and "CITATION.cff" in readme and "Copy BibTeX" in readme
     assert "No license has been chosen" not in readme and "you must cite it" in readme
 
 

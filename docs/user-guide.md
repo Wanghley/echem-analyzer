@@ -153,6 +153,18 @@ individually are kept unless the preset carries a volume schedule. A CV preset w
 not overwrite a scan rate the run already has. The file is plain JSON and validated on use: a damaged file is
 moved aside as `presets.json.corrupt` instead of being overwritten.
 
+## License and how to cite
+
+Echem Analyzer is free to use, share and modify under the [Echem Analyzer License](../LICENSE): the MIT License plus one condition. **If you use it in
+work that you publish or share outside your own organisation (an article, thesis, report, poster, datasheet, product documentation…), cite it**, with the
+version you used. Use that stays inside your organisation and produces nothing published needs no citation. If you distribute a modified version, keep the
+license and the citation condition and say that it is modified.
+
+The reference is in *Help ▸ About* (**Copy citation** and **Copy BibTeX**), at the end of every report ("About this report"), on every datasheet ("Cite as"),
+and in `CITATION.cff`, which GitHub turns into a **Cite this repository** button:
+
+> Soares Martins, W. (2026). Echem Analyzer (version X.Y.Z) [Computer software]. https://github.com/Wanghley/echem-analyzer
+
 ## Updates
 
 *Help ▸ Check for updates…* (or the **Updates** card in *Help ▸ About*) looks for a newer release on GitHub. When there is one the toolbar and

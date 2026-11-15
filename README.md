@@ -181,18 +181,7 @@ Echem Analyzer is free to use, share and modify under the [Echem Analyzer Licens
 
 > Soares Martins, W. (2026). *Echem Analyzer* (version X.Y.Z) [Computer software]. https://github.com/Wanghley/echem-analyzer
 
-Use the version shown in *Help ▸ About* (it is also printed in every report the program writes). GitHub's **Cite this repository** button reads [`CITATION.cff`](CITATION.cff) and gives BibTeX and APA; the About window has a **Copy citation** button.
-
-```bibtex
-@misc{soares2026echem,
-  author = {Soares Martins, Wanghley},
-  title  = {Echem Analyzer},
-  year   = {2026},
-  version = {X.Y.Z},
-  note   = {Computer software},
-  url    = {https://github.com/Wanghley/echem-analyzer}
-}
-```
+Use the version shown in *Help ▸ About* (it is also printed in every report the program writes). GitHub's **Cite this repository** button reads [`CITATION.cff`](CITATION.cff) and gives BibTeX and APA; the About window has **Copy citation** and **Copy BibTeX** buttons.
 
 This is a custom license, not one of the OSI-approved open-source licenses. It is plain text a reader can follow, but it is not legal advice; if you need certainty for an institution or a product, ask the author.
 
