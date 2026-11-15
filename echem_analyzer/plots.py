@@ -449,22 +449,35 @@ def study_calibration(fig, cs, p: Palette, logx: bool = False) -> None:
         if cs.ise is not None:
             _draw_electrode_fit(ax, cs, xs, p, shade)
         else:
-            ax.plot(xs, cs.fit.predict(xs), color=p.fit, lw=1.7, zorder=3)
+            if cs.fit_range:                                  # the line is fitted to the linear range only: solid there, dashed beyond it
+                pad = 0.1 * float(np.ptp(cs.y) or 1.0)         # the continuation stops where it leaves the data, so it does not stretch the axis
+                reach = cs.fit.predict(xs)
+                near = (reach >= float(np.min(cs.y)) - pad) & (reach <= float(np.max(cs.y)) + pad)
+                ax.plot(xs[near], reach[near], color=p.fit, lw=1.0, ls="--", alpha=0.55, zorder=2)
+                inside = xs[(xs >= cs.fit_range[0]) & (xs <= cs.fit_range[1])]
+                ax.plot(np.concatenate([[cs.fit_range[0]], inside, [cs.fit_range[1]]]),
+                        cs.fit.predict(np.concatenate([[cs.fit_range[0]], inside, [cs.fit_range[1]]])), color=p.fit, lw=1.7, zorder=3)
+            else:
+                ax.plot(xs, cs.fit.predict(xs), color=p.fit, lw=1.7, zorder=3)
             if cs.fom and cs.fom.n_range and cs.model == cal.LINEAR:
                 ax.axvspan(cs.fom.range_low, cs.fom.range_high, color=p.window, alpha=shade, lw=0, zorder=0)
             text = [f"{cal.MODEL_LABELS[cs.model]}   R² = {cs.fit.r2:.4f}"]
+            if cs.fit_range:
+                text.append(f"fitted over {cs.fit_range[0]:.3g} – {cs.fit_range[1]:.3g} {cs.conc_unit}")
             if math.isfinite(cs.sensitivity):
                 text.append(f"S = {cs.sensitivity:.4g} {cs.sensitivity_unit}")
             if math.isfinite(cs.lod):
                 text.append(f"LOD = {cs.lod:.3g} {cs.conc_unit}   LOQ = {cs.loq:.3g} {cs.conc_unit}")
             ax.text(0.03, 0.97, "\n".join(text), transform=ax.transAxes, ha="left", va="top", fontsize=8.8, color=p.text)
         axr.axhline(0, color=p.border_strong, lw=0.9)
-        axr.plot(cs.fit.x, cs.fit.residuals, "o", color=p.trace, ms=4)
+        axr.plot(cs.fit.x, cs.fit.residuals, "o", color=p.trace, ms=4)        # the standards the line was fitted to
+        fitted = np.flatnonzero((cs.x >= cs.fit_range[0]) & (cs.x <= cs.fit_range[1])) if cs.fit_range else cs.fit_index
         for k, (i, _why) in enumerate(cs.flagged_points()):          # standards the diagnostics single out: a ring, on both axes
             ax.plot(cs.x[i], cs.y[i], "o", ms=13, mfc="none", mec=p.danger, mew=1.6, zorder=6, label="check this standard" if k == 0 else None)
-            j = int(np.flatnonzero(cs.fit_index == i)[0])
-            axr.plot(cs.fit.x[j], cs.fit.residuals[j], "o", ms=10, mfc="none", mec=p.danger, mew=1.4)
-        axr.set_ylabel("Resid.")
+            j = np.flatnonzero(fitted == i)                          # a flagged standard outside the fitted range has no residual here
+            if j.size:
+                axr.plot(cs.fit.x[j[0]], cs.fit.residuals[j[0]], "o", ms=10, mfc="none", mec=p.danger, mew=1.4)
+        axr.set_ylabel(f"Resid. ({cs.y_unit})")
         axr.set_xlabel(f"Concentration ({cs.conc_unit})")
         if logx:
             axr.set_xscale("log")

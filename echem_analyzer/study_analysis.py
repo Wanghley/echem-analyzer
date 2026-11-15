@@ -113,6 +113,7 @@ class SampleResult:
     lo: float = NAN                  # confidence interval of the concentration (see calibration.prediction_interval)
     hi: float = NAN
     ci_method: str = ""
+    extrapolated: bool = False       # read off the line beyond the range it was fitted to
 
 
 @dataclass
@@ -139,6 +140,7 @@ class CalibrationStudy:
     gamma: float = 1.0                                               # activity coefficient of the ion at the background ionic strength
     e0_mv: float = NAN                                               # standard potential: E at an activity of 1 M
     diagnostics: Optional[cal.PointDiagnostics] = None               # straight-line models only
+    fit_range: tuple = ()                                            # (low, high) the reporting line was fitted to, if that is less than every standard
     ranking: list = field(default_factory=list)                      # cal.ModelRank for each model compared (automatic choice)
     fit_index: np.ndarray = field(default_factory=lambda: np.array([], int))     # index into x / y / labels of each point the fit used
     warnings: list[str] = field(default_factory=list)
@@ -151,6 +153,12 @@ class CalibrationStudy:
         """(index into x / y / labels, why) of every standard the diagnostics single out."""
         d = self.diagnostics
         return [(int(self.fit_index[i]), d.reason(i)) for i in d.flagged] if d is not None else []
+
+    @property
+    def all_points_fit(self) -> Optional[cal.ModelFit]:
+        """The chosen model fitted to every standard.  It differs from :attr:`fit` only when a linear range was used: ``fit`` is
+        then the line over that range, which is the one every number reported here comes from."""
+        return self.fits.get(self.model)
 
 
 NORMALISATIONS = {"none": "As measured", "delta": "Change from the blank (Δ)", "percent": "Percent change from the blank (%)"}
@@ -238,6 +246,38 @@ def _ise_sample_remarks(s: SampleResult, ise: pot.ISEFit, unit: str) -> list[str
     return []
 
 
+def _use_the_linear_range(out: CalibrationStudy, fom: cal.FiguresOfMerit, opts: CalibrationOptions) -> None:
+    """Make the line over the linear range the one line behind every number: sensitivity, LOD, samples, diagnostics and plot.
+
+    The sensitivity and detection limit have always come from the linear range, while samples were read off a line through
+    *all* the standards.  When the top standards saturate, that second line is bent and gives a different concentration from the
+    one the reported sensitivity implies.  The all-points line stays available as :attr:`CalibrationStudy.all_points_fit`.
+    """
+    if not (opts.restrict_range and fom.n_range and fom.fit is not None and fom.fit.ok):
+        return
+    inside = (out.x >= fom.range_low) & (out.x <= fom.range_high)
+    if int(inside.sum()) == len(fom.fit.x) and int(inside.sum()) < len(out.x):
+        out.fit, out.fit_range = fom.fit, (fom.range_low, fom.range_high)
+
+
+def _extrapolation_remark(out: CalibrationStudy, s: SampleResult) -> list[str]:
+    """Flag a sample that reads outside the concentrations its line was fitted to (the range, or else the standards)."""
+    if out.fit_range:
+        lo, hi, what = out.fit_range[0], out.fit_range[1], "the linear range"
+    else:
+        lo, hi, what = float(np.min(out.x)), float(np.max(out.x)), "the standards"
+    slack = 1e-9 * max(abs(lo), abs(hi), 1.0)
+    if lo - slack <= s.conc <= hi + slack:
+        return []
+    s.extrapolated = True
+    side = "above" if s.conc > hi else "below"
+    return [f"Sample “{s.label}” reads {cal_g(s.conc)} {out.conc_unit}, {side} {what} ({cal_g(lo)} – {cal_g(hi)} {out.conc_unit}): "
+            f"the value is an extrapolation of the line, so it is outside the linear range and less certain."
+            if out.fit_range else
+            f"Sample “{s.label}” reads {cal_g(s.conc)} {out.conc_unit}, {side} {what} ({cal_g(lo)} – {cal_g(hi)} {out.conc_unit}): "
+            f"the value is an extrapolation of the calibration."]
+
+
 def model_table(cs: CalibrationStudy) -> tuple[list[str], list[list[str]], str]:
     """Headers, rows and a caption for the model comparison: the same table on screen and in the report."""
     rank = {r.key: r for r in cs.ranking}
@@ -255,6 +295,19 @@ def model_table(cs: CalibrationStudy) -> tuple[list[str], list[list[str]], str]:
     caption = ("Model comparison by AICc (lower is better; Δ and Akaike weight against the best). Models are compared on the same standards, "
                "and a simpler model within 2 of the best is preferred.")
     return ["Model", "R²", "adj R²", "RMSE", "AICc", "Δ · weight", "Parameters"], rows, caption
+
+
+def sample_table(cs: CalibrationStudy) -> tuple[list[str], list[list[str]]]:
+    """Headers and rows of the quantified samples: the same table on screen and in the report."""
+    rows = []
+    for s in cs.samples:
+        found = f"{cal_g(s.conc, 4)} ± {cal_g(s.se, 2)}" if math.isfinite(s.conc) else "outside range"
+        if s.extrapolated:
+            found += " (extrapolated)"
+        rows.append([s.label, cal_g(s.response, 4), found,
+                     f"{cal_g(s.lo, 3)} – {cal_g(s.hi, 3)}" if math.isfinite(s.lo) and math.isfinite(s.hi) else "—",
+                     cal_g(s.expected, 4), f"{s.recovery_pct:.1f} %" if math.isfinite(s.recovery_pct) else "—"])
+    return ["Sample", "Response", f"Found ({cs.conc_unit})", "95 % interval", f"Expected ({cs.conc_unit})", "Recovery"], rows
 
 
 def run_calibration(responses: Sequence[Response], opts: CalibrationOptions) -> CalibrationStudy:
@@ -302,15 +355,24 @@ def run_calibration(responses: Sequence[Response], opts: CalibrationOptions) -> 
             out.warnings.append(f"{cal.MODEL_LABELS[key]}: {out.fit.message}")
             return out
         out.fit_index = np.flatnonzero(out.x > 0) if key == cal.LOGLIN else np.arange(len(out.x))
-    out.diagnostics = cal.diagnostics(out.fit, min_residual=pot.TRIM_MV if opts.potentiometric else 0.0)
-    for i, why in out.flagged_points():
-        out.warnings.append(f"Standard “{out.labels[i]}” ({cal_g(out.x[i])} {out.conc_unit}): {why}. Check the measurement before relying on the fit.")
-
+    fom = None
     if not opts.potentiometric:                                 # an electrode calibration has its figures of merit already
         fom = cal.figures_of_merit(out.x, out.y, blank=out.blanks if out.blanks.size else None, k_lod=opts.k_lod, k_loq=opts.k_loq,
                                    sigma_from=opts.sigma_from, restrict_to_range=opts.restrict_range, r2_min=opts.r2_min,
                                    dev_max=opts.dev_max)
         out.fom = fom
+        if key == cal.LINEAR:
+            _use_the_linear_range(out, fom, opts)
+    # The diagnostics look at a straight line through *every* standard, not the range line.  A standard that does not belong
+    # (a bad replicate, say) is what shortens the detected range, so it would sit outside the range line and go unnoticed.
+    out.diagnostics = cal.diagnostics(out.all_points_fit or out.fit, min_residual=pot.TRIM_MV if opts.potentiometric else 0.0)
+    for i, why in out.flagged_points():
+        beyond = bool(out.fit_range) and not (out.fit_range[0] <= out.x[i] <= out.fit_range[1])
+        tail = ("It lies outside the linear range, so it does not change the sensitivity or the samples; check whether the sensor saturates there."
+                if beyond else "Check the measurement before relying on the fit.")
+        out.warnings.append(f"Standard “{out.labels[i]}” ({cal_g(out.x[i])} {out.conc_unit}): {why}. {tail}")
+
+    if fom is not None:
         out.warnings += fom.warnings
         if key == cal.LINEAR:
             out.sensitivity, out.lod, out.loq = fom.sensitivity, fom.lod, fom.loq
@@ -350,6 +412,8 @@ def run_calibration(responses: Sequence[Response], opts: CalibrationOptions) -> 
             out.warnings.append(f"Sample “{s.label}”: the response is outside what the {cal.MODEL_LABELS[key]} model can invert.")
         elif out.ise is not None:
             out.warnings += _ise_sample_remarks(s, out.ise, out.conc_unit)
+        else:
+            out.warnings += _extrapolation_remark(out, s)
         out.samples.append(s)
     if out.samples and any(math.isfinite(s.recovery_pct) for s in out.samples):
         out.recovery = studies.recovery([(s.label, s.expected, s.conc) for s in out.samples if math.isfinite(s.recovery_pct)])

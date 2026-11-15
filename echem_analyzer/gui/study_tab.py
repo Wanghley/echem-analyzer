@@ -579,10 +579,8 @@ class CalibrationPanel(_Panel):
         heads, rows, caption = sa.model_table(cs)
         self.table.setToolTip(caption)
         table_into(self.table, heads, rows)
-        srows = [[s.label, g(s.response, 4), f"{g(s.conc, 4)} ± {g(s.se, 2)}" if math.isfinite(s.conc) else "outside range",
-                  f"{g(s.lo, 3)} – {g(s.hi, 3)}" if math.isfinite(s.lo) and math.isfinite(s.hi) else "—",
-                  g(s.expected, 4), f"{s.recovery_pct:.1f} %" if math.isfinite(s.recovery_pct) else "—"] for s in cs.samples]
-        table_into(self.samples_table, ["Sample", "Response", f"Found ({cs.conc_unit})", "95 % interval", "Expected", "Recovery"], srows)
+        sample_heads, sample_rows = sa.sample_table(cs)
+        table_into(self.samples_table, sample_heads, sample_rows)
         flagged = cs.flagged_points()
         self.points_card.setVisible(bool(flagged))
         table_into(self.points_table, ["Response", f"Concentration ({cs.conc_unit})", f"Signal ({cs.y_unit})", "Why"],

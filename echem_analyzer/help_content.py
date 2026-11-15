@@ -283,12 +283,12 @@ and set many rows at once with <i>Set for selected…</i>.</p>
 <h2>Calibration and figures of merit</h2>
 <ul>
 <li><b>Models:</b> linear, log-linear (Nernstian), Michaelis–Menten / Langmuir, Hill. “Automatic” picks the lowest AICc (on the same standards, and the simpler model when two are within 2); all are shown with R²,
-adjusted R², RMSE and AIC so you can see how close the call was.</li>
+adjusted R², RMSE, AICc, ΔAICc and the Akaike weight so you can see how close the call was.</li>
 <li><b>Sensitivity</b> S = slope (response per concentration unit; per decade for log-linear; initial slope y<sub>max</sub>/K for Michaelis–Menten).</li>
 <li><b>LOD</b> = k·σ/S (k = 3 by default, 3.3 in ICH style; set in <i>Settings ▸ Analysis</i>), <b>LOQ</b> = 10σ/S. σ is the standard deviation of blank
 replicates when there are any, otherwise of the fit residuals. Blank replicates are far better: residual-based limits flatter a good fit.</li>
-<li><b>Linear range:</b> the widest run of levels with R² ≥ 0.99 and each point within 10 % of the line (both adjustable). “Use only the linear range” restricts
-S, LOD and LOQ to it.</li>
+<li><b>Linear range:</b> the widest run of levels with R² ≥ 0.99 and each point within 10 % of the line (both adjustable). “Use only the linear range” makes S, LOD, LOQ, the drawn line and the
+<b>samples</b> all come from the line fitted to that range; a sample that reads outside it is marked <i>extrapolated</i>.</li>
 <li><b>Samples</b> are read from the fitted curve by inverse prediction with a standard error and a <b>95 % interval</b>. For a straight line the interval
 is found by inverting the prediction band, so it is exact and, when the line is poorly determined, wider on one side; if the slope cannot be told from zero
 there is no finite interval. For the saturating models it is x ± t·SE and approximate. A response outside what the model can invert is reported as such.</li>

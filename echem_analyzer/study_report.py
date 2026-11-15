@@ -322,12 +322,8 @@ def _calibration_section(cs: sa.CalibrationStudy, key: int, with_figures: bool, 
     heads, rows, caption = sa.model_table(cs)
     sec.blocks.append(TableBlock(heads, rows, caption, align_right_from=1))
     if cs.samples:
-        sec.blocks.append(TableBlock(
-            ["Sample", "Response", f"Found ({cs.conc_unit})", "95 % interval", f"Expected ({cs.conc_unit})", "Recovery"],
-            [[s.label, g(s.response, 4), f"{g(s.conc, 4)} ± {g(s.se, 2)}" if math.isfinite(s.conc) else "outside range",
-              f"{g(s.lo, 3)} – {g(s.hi, 3)}" if math.isfinite(s.lo) and math.isfinite(s.hi) else "—",
-              g(s.expected, 4), f"{s.recovery_pct:.1f} %" if math.isfinite(s.recovery_pct) else "—"] for s in cs.samples],
-            "Samples quantified with this calibration", align_right_from=1))
+        sample_heads, sample_rows = sa.sample_table(cs)
+        sec.blocks.append(TableBlock(sample_heads, sample_rows, "Samples quantified with this calibration", align_right_from=1))
         if cs.recovery is not None:
             sec.blocks.append(NoteBlock(f"Mean recovery {cs.recovery.mean_pct:.1f} % (RSD {g(cs.recovery.rsd_pct, 3)} %)."))
     return sec

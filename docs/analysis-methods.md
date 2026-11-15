@@ -70,6 +70,23 @@ manufacturers' file descriptions and tested on synthetic files only.
 * **Accuracy** on data generated from the Nikolsky–Eisenman equation (0.3 mV noise, 30 seeds): slope within 1 % of the true 59.16 and the detection limit
   within 25 % of the true value (the corner biases it slightly high).
 
+## Calibration: the model, and the one line behind the numbers
+
+`calibration.py`, `study_analysis.run_calibration`.
+
+* **Model choice.** "Automatic" fits the linear, log-linear, Michaelis–Menten and Hill models and compares them by AICc,
+  n·ln(SSE/n) + 2K + 2K(K+1)/(n−K−1) with K the number of parameters plus one for the error variance. The correction matters with 5–8 standards, where plain AIC
+  prefers extra parameters. Only models fitted to the same standards are compared (the log-linear model drops a zero concentration, so it is left out of the
+  comparison when there is one), and a model with no spare degree of freedom is left out. When several models are within 2 of the best, the simplest wins
+  (linear, then log-linear, Michaelis–Menten, Hill). The table shows each model's ΔAICc and Akaike weight. On 200 simulated 6-point straight-line calibrations
+  (σ = 1.5 µA on a 1.5 µA/µM line) the choice is the line in 92 % of runs; plain AIC chose it in 60 %.
+* **One line.** With the linear model and *Use only the linear range* on, the sensitivity, LOD, LOQ, the drawn line, its R² and the concentrations of samples
+  all come from the straight line fitted to the standards inside the detected range. Earlier versions read samples off a line through every standard, which
+  bends when the top standards saturate and then disagrees with the reported sensitivity (a 30 µA sample on a 2 µA/µM line read 56 µM instead of 15 µM in the
+  test case). A sample that reads outside that range is marked *extrapolated*. The line through all the standards stays in the model table.
+* **Standards to check** are found on the line through *every* standard, not the range line: a bad standard is often what shortens the detected range, so it would
+  be outside the range line and go unnoticed.
+
 ## Calibration diagnostics and intervals
 
 For linear and log-linear calibrations (`calibration.diagnostics`, `calibration.prediction_interval`):

@@ -12,6 +12,12 @@ uses [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`, tagged `vM
   in the macOS disk image, the Windows zip (and shown by the installer) and the Debian package.
 
 ### Fixed
+- **Samples are now read off the same line as the reported sensitivity.** With *Use only the linear range* on (the default), the sensitivity, LOD and LOQ came from
+  the linear range but samples were read off a line through *every* standard. When the top standards saturate, that line bends, so a sample's concentration did
+  not match the sensitivity you reported (in a test with a 2 µA/µM line that saturates above 20 µM, a 30 µA sample read 56 µM instead of 15 µM). Now one line,
+  the one over the linear range, gives the sensitivity, LOD, LOQ, samples with their intervals, and the line you see; a sample that reads outside the range is marked
+  *extrapolated*, and the line is dashed beyond the range. Standards to check are still found on all the standards, because a bad standard is often what
+  shortens the range. *This changes the concentrations of samples in any study that has a saturating calibration.*
 - **The automatic model choice no longer favours curves on a few points.** It compared models by AIC, which is biased towards extra parameters when there
   are only 5–8 standards, and it compared models fitted to different standards (the log-linear model leaves out a zero standard). It now uses AICc on
   the same standards, prefers the simpler model when two are within 2 of each other, and the model table shows Δ and the Akaike weight. On 200 simulated
