@@ -280,8 +280,7 @@ class ElectrodeTab(QWidget):
         prm = self.params()
         self.analysis, per_run = estudy.run_scan_rate(self.sr_runs.selected(), prm)
         self.sr_runs.rebuild({uid: [g(v, 4) for v in vals] for uid, vals in per_run.items()})
-        plots.electrode_scan_rate(self.sr_plot.fig, self.analysis, p)
-        self.sr_plot.redraw()
+        self.sr_plot.show_with(lambda fig, pal, a=self.analysis: plots.electrode_scan_rate(fig, a, pal))
         a = self.analysis
         if a is None:
             for k in self.sr_kpis:
@@ -303,8 +302,7 @@ class ElectrodeTab(QWidget):
         # --- Cdl
         nu, di, self.cdl_out, half = estudy.run_cdl(self.cdl_runs.selected(), prm)
         self.cdl_runs.rebuild({uid: [g(v, 4)] for uid, v in half.items()})
-        plots.electrode_cdl(self.cdl_plot.fig, nu, di, self.cdl_out, p)
-        self.cdl_plot.redraw()
+        self.cdl_plot.show_with(lambda fig, pal, out=self.cdl_out: plots.electrode_cdl(fig, nu, di, out, pal))
         o = self.cdl_out
         self.cdl_kpis[0].set(g(o.get("cdl_uF"), 4) if o else "—", f"µF ± {g(o.get('cdl_se'), 2)}" if o else "")
         self.cdl_kpis[1].set(g(o.get("per_area"), 4) if o else "—", "µF/cm²")

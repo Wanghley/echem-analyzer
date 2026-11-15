@@ -349,22 +349,37 @@ def compare_calibrations(ax, runs: Sequence[tuple[Curve, CAAnalysisSettings, CAR
 
 # --------------------------------------------------------------------------- off-screen rendering
 
-def render_png(draw: Callable[[Figure, Palette], None], figsize: tuple[float, float] = (8.0, 3.8),
-               dpi: Optional[int] = None, palette: Optional[Palette] = None) -> bytes:
-    """Draw with ``draw(fig, palette)`` on a fresh off-screen figure and return PNG bytes.
+FIGURE_FORMATS = ("png", "svg", "pdf")
 
-    Without arguments the figure is light, uses the user's plot style and palette, and the export resolution
-    from the preferences."""
+
+def render(draw: Callable[[Figure, Palette], None], fmt: str = "png", figsize: tuple[float, float] = (8.0, 3.8),
+           dpi: Optional[int] = None, palette: Optional[Palette] = None) -> bytes:
+    """Draw with ``draw(fig, palette)`` on a fresh off-screen figure and return the file: ``fmt`` is "png", "svg" or "pdf".
+
+    Without arguments the figure is the light print version, uses the user's plot style and palette, and (for PNG) the export
+    resolution from the preferences, whatever theme is on screen.  PDF text is embedded as TrueType, so it stays editable.
+    """
     from .prefs import prefs
+    fmt = fmt.lower().lstrip(".")
+    if fmt not in FIGURE_FORMATS:
+        raise ValueError(f"cannot save a figure as {fmt!r}: use one of {', '.join(FIGURE_FORMATS)}")
     palette = palette or report_palette()
-    dpi = int(dpi or prefs.get("export_dpi"))
-    with matplotlib.rc_context(mpl_rc(palette)):
+    with matplotlib.rc_context({**mpl_rc(palette), "pdf.fonttype": 42, "ps.fonttype": 42}):
         fig = Figure(figsize=figsize, layout="constrained")
         FigureCanvasAgg(fig)
         draw(fig, palette)
         buf = io.BytesIO()
-        fig.savefig(buf, format="png", dpi=dpi)
+        if fmt == "png":
+            fig.savefig(buf, format="png", dpi=int(dpi or prefs.get("export_dpi")))
+        else:
+            fig.savefig(buf, format=fmt)
     return buf.getvalue()
+
+
+def render_png(draw: Callable[[Figure, Palette], None], figsize: tuple[float, float] = (8.0, 3.8),
+               dpi: Optional[int] = None, palette: Optional[Palette] = None) -> bytes:
+    """:func:`render` as PNG (the reports use this)."""
+    return render(draw, "png", figsize, dpi, palette)
 
 
 def style_preview(fig, p: Palette) -> None:

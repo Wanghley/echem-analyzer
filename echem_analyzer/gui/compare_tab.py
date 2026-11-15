@@ -170,8 +170,10 @@ class CompareTab(QWidget):
         sub_base, align = self.chk_base.isChecked(), self.chk_align.isChecked()
         p = theme.current()
         plots.compare_traces(self.ax_ca, runs, p, sub_base, align, curve_run_label)
+        self.plot_ca.set_export(lambda fig, pal: plots.compare_traces(fig.add_subplot(111), runs, pal, sub_base, align, curve_run_label))
         self.plot_ca.redraw()
         plots.compare_calibrations(self.ax_cal, runs, p, sub_base, curve_run_label)
+        self.plot_cal.set_export(lambda fig, pal: plots.compare_calibrations(fig.add_subplot(111), runs, pal, sub_base, curve_run_label))
         self.plot_cal.redraw()
         self._fill_table(runs)
 

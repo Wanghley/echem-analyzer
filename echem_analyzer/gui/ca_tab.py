@@ -658,8 +658,9 @@ class CATab(QWidget):
         ax, c, s, r = self.ax_ca, self.curve, self.s, self.result
         view = (ax.get_xlim(), ax.get_ylim()) if self._keep_view else None
         f = self.session.file_of(c)
-        plots.ca_trace(ax, c, s, r, theme.current(), smooth=self.smooth_spin.value(),
-                       title=f"{f.name if f else ''} — {c.label}")
+        smooth, title = self.smooth_spin.value(), f"{f.name if f else ''} — {c.label}"
+        plots.ca_trace(ax, c, s, r, theme.current(), smooth=smooth, title=title)
+        self.ca_plot.set_export(lambda fig, p: plots.ca_trace(fig.add_subplot(111), c, s, r, p, smooth=smooth, title=title))
         if view is not None:
             ax.set_xlim(view[0])
             ax.set_ylim(view[1])
@@ -667,8 +668,7 @@ class CATab(QWidget):
         self.ca_plot.redraw()
 
     def _draw_cal(self) -> None:
-        plots.ca_calibration(self.cal_plot.fig, self.s, self.result, theme.current())
-        self.cal_plot.redraw()
+        self.cal_plot.show_with(lambda fig, p, s=self.s, r=self.result: plots.ca_calibration(fig, s, r, p))
 
     def _on_theme(self) -> None:
         if self.curve is not None and self.s is not None and self.result is not None:
@@ -715,9 +715,12 @@ class CATab(QWidget):
         """Write CSV/JSON/PNG/SVG for the current run into ``out_dir`` and return the paths."""
         written = write_exports(out_dir, self.curve, self.s, self.result)
         for name, plot in (("ca_plot", self.ca_plot), ("calibration", self.cal_plot)):
-            for ext in ("png", "svg"):
+            if plot.export_draw is None:
+                continue
+            size = tuple(plot.fig.get_size_inches())
+            for ext in ("png", "svg"):                           # the light print version at the export resolution, not the screen's
                 p = out_dir / f"{name}.{ext}"
-                plot.fig.savefig(p)
+                p.write_bytes(plots.render(plot.export_draw, ext, figsize=size))
                 written.append(p)
         return written
 

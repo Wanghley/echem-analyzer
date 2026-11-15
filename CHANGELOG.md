@@ -12,6 +12,10 @@ uses [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`, tagged `vM
   in the macOS disk image, the Windows zip (and shown by the installer) and the Debian package.
 
 ### Fixed
+- **Saved figures are the print version, whatever theme is on screen.** *Export analysis…* in the standard-addition tab and the Save button on a plot's toolbar saved the
+  figure as it looked on screen, so in dark mode you got a dark PNG or SVG at screen resolution. Both now redraw the figure in the light palette and your plot style at the
+  export resolution from Settings, and the toolbar Save offers PNG, SVG and PDF (PDF text is embedded as TrueType so it stays editable). This covers the analysis,
+  standard-addition, voltammetry, electrode, compare and sensor-study plots.
 - **Spike recovery in real samples.** Recovery was found ÷ added, so analyte already in a sample (CSF, sweat, serum) counted as recovered and inflated it: 2 µM already there
   plus 10 µM added, 9.6 µM of it found, read 116 % instead of 96 %. Set the Role of the unspiked measurement to the new **unspiked** (replicates are averaged) and the
   recovery is (found − unspiked) ÷ added; the sample table lists it, the report says how the recovery was made, and a background below the detection limit is flagged.

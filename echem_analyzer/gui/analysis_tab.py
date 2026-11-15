@@ -283,8 +283,7 @@ class AnalysisTab(QWidget):
             self._fill()
 
     def _draw(self) -> None:
-        self.analyzer.draw(self.plot.fig, self.curve, self.params, self.result, theme.current())
-        self.plot.redraw()
+        self.plot.show_with(lambda fig, p, a=self.analyzer, c=self.curve, prm=dict(self.params), res=self.result: a.draw(fig, c, prm, res, p))
 
     def _fill(self) -> None:
         r, p = self.result, theme.current()

@@ -602,8 +602,8 @@ class CalibrationPanel(_Panel):
         self._show_electrode_controls()
         self.study = sa.run_calibration(self.session.responses, o) if o.quantity else None
         cs = self.study
-        plots.study_calibration(self.plot.fig, cs, theme.current(), logx=self.xscale.currentData() == "log")
-        self.plot.redraw()
+        logx = self.xscale.currentData() == "log"
+        self.plot.show_with(lambda fig, p: plots.study_calibration(fig, cs, p, logx=logx))
         self.show_warnings(cs.warnings if cs else ["There are no responses yet: send some from the Analysis tab."])
         if cs is None or not cs.ok:
             self.set_kpis([("Sensitivity", "—", "", ""), ("LOD", "—", "", ""), ("Linear range", "—", "", ""), ("Model", "—", "", "")])
@@ -682,7 +682,7 @@ class ReproPanel(_Panel):
                                             time=self.time.currentData()) if q else None
         rs = self.study
         if rs:
-            plots.study_reproducibility(self.plot.fig, rs, theme.current())
+            self.plot.show_with(lambda fig, p: plots.study_reproducibility(fig, rs, p))
         else:
             self.plot.fig.clear()
         self.plot.redraw()
@@ -757,7 +757,7 @@ class StabilityPanel(_Panel):
         q = self.quantity.currentText()
         if not q:
             self.study = None
-            plots.study_stability(self.plot.fig, sa.StabilityStudy("", "", "", None), theme.current())
+            self.plot.show_with(lambda fig, p: plots.study_stability(fig, sa.StabilityStudy("", "", "", None), p))
             self.plot.redraw()
             self.set_kpis([("Retention", "—", "", ""), ("Drift", "—", "", ""), ("Half-life", "—", "", ""), ("Time to 90 %", "—", "", "")])
             return
@@ -768,7 +768,7 @@ class StabilityPanel(_Panel):
         self.study = sa.run_stability(self.session.responses, q, self.condition.currentText() or "analyte", conc, unit or "",
                                       self.group.currentText() if self.group.currentIndex() > 0 else None, self.ref.currentData())
         st = self.study
-        plots.study_stability(self.plot.fig, st, theme.current())
+        self.plot.show_with(lambda fig, p: plots.study_stability(fig, st, p))
         self.plot.redraw()
         self.show_warnings(st.warnings)
         r = st.result
@@ -844,7 +844,7 @@ class TemperaturePanel(_Panel):
         empty_kpis = [("Coefficient", "—", "", ""), ("Reference response", "—", "", ""), ("R²", "—", "", ""), ("RSD", "—", "", "")]
         if not q:
             self.study = None
-            plots.study_temperature(self.plot.fig, None, theme.current())
+            self.plot.show_with(lambda fig, p: plots.study_temperature(fig, None, p))
             self.plot.redraw()
             self.set_kpis(empty_kpis)
             self.table.setRowCount(0)
@@ -856,7 +856,7 @@ class TemperaturePanel(_Panel):
             conc, unit = float(txt[0]), txt[1]
         self.study = ts = sa.run_temperature(self.session.responses, q, self.condition.currentText() or "analyte", conc, unit or "",
                                              self.group.currentText() if self.group.currentIndex() > 0 else None, self.ref.value())
-        plots.study_temperature(self.plot.fig, ts, theme.current())
+        self.plot.show_with(lambda fig, p: plots.study_temperature(fig, ts, p))
         self.plot.redraw()
         self.show_warnings(ts.warnings)
         if not ts.ok:
@@ -950,7 +950,8 @@ class VariantsPanel(_Panel):
                                                   acc.load(self.session.extras), "", k_lod, k_loq)
             if self.param.currentIndex() > 0:
                 self.trend = vr.trend(self.comparison, devs, self.param.currentText(), self.metric.currentData())
-        plots.study_variants(self.plot.fig, self.comparison, self.trend, theme.current(), self.metric.currentData())
+        cmp_now, trend_now, metric = self.comparison, self.trend, self.metric.currentData()
+        self.plot.show_with(lambda fig, p: plots.study_variants(fig, cmp_now, trend_now, p, metric))
         self.plot.redraw()
         cmp_ = self.comparison
         self.show_warnings(cmp_.warnings if cmp_ else [])
@@ -1013,7 +1014,7 @@ class SelectivityPanel(_Panel):
         self.study = sa.run_selectivity(self.session.responses, q, self.analyte.currentText() or "analyte") if q else None
         ss = self.study
         if ss:
-            plots.study_selectivity(self.plot.fig, ss, theme.current())
+            self.plot.show_with(lambda fig, p: plots.study_selectivity(fig, ss, p))
         else:
             self.plot.fig.clear()
         self.plot.redraw()
@@ -1047,7 +1048,7 @@ class RecoveryPanel(_Panel):
 
     def recompute(self) -> None:
         cs = self.calibration.study
-        plots.study_recovery(self.plot.fig, cs, theme.current())
+        self.plot.show_with(lambda fig, p: plots.study_recovery(fig, cs, p))
         self.plot.redraw()
         rows = [s for s in (cs.samples if cs else []) if math.isfinite(s.recovery_pct)]
         self.show_warnings([] if rows else ["No sample has both a measured response and an expected concentration."])

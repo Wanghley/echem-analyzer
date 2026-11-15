@@ -127,7 +127,9 @@ print-friendly style whatever theme the window uses.
 ## Appearance
 
 *View ▸ Appearance* (or the sun / moon button in the toolbar): **match system**, **light** or **dark**. The whole window and
-every plot follow it, and the choice is remembered. Rarely used settings sit in a folded **Advanced** section.
+every plot follow it, and the choice is remembered. A saved figure does not: the **Save** button on a plot's toolbar (PNG, SVG or PDF) and
+*Export analysis…* always write the light print version in your plot style, at the export resolution from *Settings*, so a figure made in dark mode is still ready for
+a paper or a slide. Rarely used settings sit in a folded **Advanced** section.
 
 The **start page** (shown until data is loaded, and any time through *Home*) is one quiet, centred column: the name and version (with an
 update notice when there is one), three ways in (open a project, add files, add a folder, each with its keyboard shortcut), a row of topics

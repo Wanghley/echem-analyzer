@@ -413,11 +413,14 @@ class CVCycleTab(QWidget):
                         branches=self.chk_branches.isChecked(), peaks=self.chk_peaks.isChecked(),
                         show_excluded=self.chk_excluded.isChecked(), zoom=self.chk_zoom.isChecked(),
                         title=f"{file_short(run.source)} — {run.title}")
+        opts = dict(branches=self.chk_branches.isChecked(), peaks=self.chk_peaks.isChecked(), show_excluded=self.chk_excluded.isChecked(),
+                    zoom=self.chk_zoom.isChecked(), title=f"{file_short(run.source)} — {run.title}")
+        results = self.results
+        self.cv_plot.set_export(lambda fig, p: plots.cv_cycles(fig.add_subplot(111), run, s, results, p, **opts))
         self.cv_plot.redraw()
 
     def _draw_trends(self) -> None:
-        plots.cv_trends(self.trend_plot.fig, self.results, self.s, theme.current())
-        self.trend_plot.redraw()
+        self.trend_plot.show_with(lambda fig, p, res=self.results, s=self.s: plots.cv_trends(fig, res, s, p))
 
     def _on_theme(self) -> None:
         if self.run is not None and self.s is not None:

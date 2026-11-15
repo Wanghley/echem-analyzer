@@ -194,6 +194,9 @@ class CVOverlayTab(QWidget):
         files = [f.name for f in self.session.files]
         plots.cv_overlay(self.ax, curves, theme.current(), by_file=self.color_combo.currentData() == "file",
                          files=files, zoom=self.chk_zoom.isChecked(), label_fn=curve_run_label)
+        by_file, zoom = self.color_combo.currentData() == "file", self.chk_zoom.isChecked()
+        self.plot.set_export(lambda fig, p: plots.cv_overlay(fig.add_subplot(111), curves, p, by_file=by_file, files=files, zoom=zoom,
+                                                             label_fn=curve_run_label))
         self.plot.redraw()
         self._fill_table(curves)
 

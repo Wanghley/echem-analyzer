@@ -2,7 +2,8 @@
 from __future__ import annotations
 
 import os
-from typing import Callable, Sequence
+from pathlib import Path
+from typing import Callable, Optional, Sequence
 
 os.environ.setdefault("QT_API", "pyside6")
 
@@ -14,15 +15,46 @@ import numpy as np  # noqa: E402
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg, NavigationToolbar2QT  # noqa: E402
 from matplotlib.figure import Figure  # noqa: E402
 from PySide6.QtCore import QSize  # noqa: E402
-from PySide6.QtWidgets import QVBoxLayout, QWidget  # noqa: E402
+from PySide6.QtWidgets import QFileDialog, QMessageBox, QVBoxLayout, QWidget  # noqa: E402
 
-from .. import theme  # noqa: E402
+from .. import plots, theme  # noqa: E402
+from ..palette import Palette  # noqa: E402
 
 class _Toolbar(NavigationToolbar2QT):
-    """matplotlib's navigation toolbar without its generic subplot / axis-editor tools."""
+    """matplotlib's navigation toolbar without its generic subplot / axis-editor tools.
+
+    Save writes the *print* version when the plot knows how to draw itself (see :meth:`PlotWidget.set_export`): light, in the
+    user's plot style, at the export resolution, whatever theme is on screen.  Other plots keep matplotlib's own Save.
+    """
 
     toolitems = [t for t in NavigationToolbar2QT.toolitems
                  if t[0] in (None, "Home", "Back", "Forward", "Pan", "Zoom", "Save")]
+    _last_dir: str = ""
+
+    def __init__(self, canvas, plot: "PlotWidget"):
+        super().__init__(canvas, plot)
+        self._plot = plot
+
+    def save_figure(self, *args) -> None:  # noqa: D401 (matplotlib API)
+        draw = self._plot.export_draw
+        if draw is None:
+            return super().save_figure(*args)
+        start = str(Path(self._last_dir or Path.home()) / "figure.png")
+        path, chosen = QFileDialog.getSaveFileName(self, "Save figure", start,
+                                                   "PNG image (*.png);;SVG vector (*.svg);;PDF vector (*.pdf)")
+        if not path:
+            return
+        fmt = Path(path).suffix.lower().lstrip(".")
+        if fmt not in plots.FIGURE_FORMATS:
+            fmt = (chosen.split()[0].lower() if chosen else "png")
+            fmt = fmt if fmt in plots.FIGURE_FORMATS else "png"
+            path += "." + fmt
+        try:
+            Path(path).write_bytes(plots.render(draw, fmt, figsize=tuple(self._plot.fig.get_size_inches())))
+        except (OSError, ValueError) as exc:
+            QMessageBox.critical(self, "Save failed", f"{path}\n\n{exc}")
+            return
+        type(self)._last_dir = str(Path(path).parent)
 
 
 class _Canvas(FigureCanvasQTAgg):
@@ -48,6 +80,7 @@ class PlotWidget(QWidget):
         theme.apply_mpl(theme.current())
         self.fig = Figure(figsize=figsize, layout="constrained")
         self.canvas = _Canvas(self.fig)
+        self.export_draw: Optional[Callable[[Figure, Palette], None]] = None     # draws this plot's print version on a fresh figure
         self.toolbar = _Toolbar(self.canvas, self) if toolbar else None
         if self.toolbar is not None:
             self.toolbar.setIconSize(QSize(17, 17))
@@ -63,6 +96,16 @@ class PlotWidget(QWidget):
         """Re-colour the figure background; the owner redraws the axes (they read rcParams / the palette)."""
         self.fig.set_facecolor(theme.current().plot_bg)
         self.canvas.draw_idle()
+
+    def set_export(self, draw: Optional[Callable[[Figure, Palette], None]]) -> None:
+        """Say how to draw this plot from scratch on a fresh figure, so Save can write the light print version of it."""
+        self.export_draw = draw
+
+    def show_with(self, draw: Callable[[Figure, Palette], None]) -> None:
+        """Draw on screen with the current theme, and remember how, for the print version (:meth:`set_export`)."""
+        self.export_draw = draw
+        draw(self.fig, theme.current())
+        self.redraw()
 
     def reset_toolbar(self) -> None:
         """Forget the zoom/pan history (call after loading different data)."""
