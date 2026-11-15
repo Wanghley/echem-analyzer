@@ -28,7 +28,7 @@ from .ui_kit import Card, KpiCard, Notice, Splitter, hint, persist_splitters
 
 ALL_GROUPS = "All electrodes (pooled)"
 ALL_CONC = "All concentrations"
-MODELS = (("Automatic (lowest AIC)", "auto"), ("Linear", "linear"), ("Log-linear (Nernstian)", "loglinear"),
+MODELS = (("Automatic (lowest AICc)", "auto"), ("Linear", "linear"), ("Log-linear (Nernstian)", "loglinear"),
           ("Michaelis–Menten / Langmuir", "michaelis"), ("Hill", "hill"))
 
 
@@ -478,7 +478,7 @@ class CalibrationPanel(_Panel):
         self.points_card = Card("Standards to check", margins=10)
         self.points_card.body.addWidget(self.points_table, 1)
         self.side.insertWidget(self.side.count() - 1, self.points_card)
-        self.table.setToolTip("Model comparison: lower AIC is better.")
+        self.table.setToolTip("Model comparison: lower AICc is better.")
         self._loading = False
         self.refresh()
 
@@ -576,14 +576,9 @@ class CalibrationPanel(_Panel):
                 ("Linear range", rng, f"{cs.conc_unit} · {f.n_range if f else 0} levels", ""),
                 ("Model", cal.MODEL_LABELS[cs.model].split(" ")[0], f"R² = {r2:.4f}", "success" if r2 >= 0.995 else ("warning" if r2 < 0.98 else "")),
             ])
-        rows = []
-        for k, fit in cs.fits.items():
-            if fit.ok:
-                rows.append([cal.MODEL_LABELS[k] + (" ✓" if k == cs.model else ""), f"{fit.r2:.4f}", g(fit.adj_r2, 4), g(fit.rmse, 3), g(fit.aic, 4),
-                             ", ".join(f"{p.name}={g(p.value, 4)}" for p in fit.params)])
-            else:
-                rows.append([cal.MODEL_LABELS[k], "—", "—", "—", "—", fit.message])
-        table_into(self.table, ["Model", "R²", "adj R²", "RMSE", "AIC", "Parameters"], rows)
+        heads, rows, caption = sa.model_table(cs)
+        self.table.setToolTip(caption)
+        table_into(self.table, heads, rows)
         srows = [[s.label, g(s.response, 4), f"{g(s.conc, 4)} ± {g(s.se, 2)}" if math.isfinite(s.conc) else "outside range",
                   f"{g(s.lo, 3)} – {g(s.hi, 3)}" if math.isfinite(s.lo) and math.isfinite(s.hi) else "—",
                   g(s.expected, 4), f"{s.recovery_pct:.1f} %" if math.isfinite(s.recovery_pct) else "—"] for s in cs.samples]

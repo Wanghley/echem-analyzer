@@ -23,8 +23,9 @@ CONC_UNITS = ["M", "mM", "µM", "nM", "pM", "fM"]
 ROLES = ("standard", "blank", "sample")
 
 
-def cal_g(value: float) -> str:
-    return f"{value:.4g}"
+def cal_g(value: float, digits: int = 4) -> str:
+    """Compact general-format number; an em dash for NaN or None."""
+    return "—" if value is None or not math.isfinite(value) else f"{value:.{digits}g}"
 
 
 def conc_to(value: float, frm: str, to: str) -> float:
@@ -138,6 +139,7 @@ class CalibrationStudy:
     gamma: float = 1.0                                               # activity coefficient of the ion at the background ionic strength
     e0_mv: float = NAN                                               # standard potential: E at an activity of 1 M
     diagnostics: Optional[cal.PointDiagnostics] = None               # straight-line models only
+    ranking: list = field(default_factory=list)                      # cal.ModelRank for each model compared (automatic choice)
     fit_index: np.ndarray = field(default_factory=lambda: np.array([], int))     # index into x / y / labels of each point the fit used
     warnings: list[str] = field(default_factory=list)
 
@@ -236,6 +238,25 @@ def _ise_sample_remarks(s: SampleResult, ise: pot.ISEFit, unit: str) -> list[str
     return []
 
 
+def model_table(cs: CalibrationStudy) -> tuple[list[str], list[list[str]], str]:
+    """Headers, rows and a caption for the model comparison: the same table on screen and in the report."""
+    rank = {r.key: r for r in cs.ranking}
+    rows = []
+    for k, fit in cs.fits.items():
+        name = cal.MODEL_LABELS[k] + (" ✓" if k == cs.model else "")
+        if not fit.ok:
+            rows.append([name, "—", "—", "—", "—", "—", fit.message])
+            continue
+        r = rank.get(k)
+        rows.append([name, f"{fit.r2:.4f}", cal_g(fit.adj_r2, 4), cal_g(fit.rmse, 3),
+                     cal_g(fit.aicc, 4) if math.isfinite(fit.aicc) else "—",
+                     (f"{r.delta:.1f} · {r.weight * 100:.0f} %" if r else "not compared"),
+                     ", ".join(f"{p.name}={cal_g(p.value, 4)}" for p in fit.params)])
+    caption = ("Model comparison by AICc (lower is better; Δ and Akaike weight against the best). Models are compared on the same standards, "
+               "and a simpler model within 2 of the best is preferred.")
+    return ["Model", "R²", "adj R²", "RMSE", "AICc", "Δ · weight", "Parameters"], rows, caption
+
+
 def run_calibration(responses: Sequence[Response], opts: CalibrationOptions) -> CalibrationStudy:
     out = CalibrationStudy(opts)
     std = [r for r in select(responses, opts.quantity, opts.condition, ("standard",), opts.group, opts.time) if r.conc is not None]
@@ -275,6 +296,7 @@ def run_calibration(responses: Sequence[Response], opts: CalibrationOptions) -> 
         all_fits = cal.fit_all(out.x, out.y)
         out.fits = {k: v for k, v in all_fits.items()}
         key = opts.model if opts.model in wanted else (cal.best_model(all_fits) or cal.LINEAR)
+        out.ranking = cal.rank_models(all_fits)
         out.model, out.fit = key, all_fits[key]
         if not out.fit.ok:
             out.warnings.append(f"{cal.MODEL_LABELS[key]}: {out.fit.message}")

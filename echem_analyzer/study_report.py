@@ -269,7 +269,7 @@ def calibration_rows(cs: sa.CalibrationStudy) -> tuple[list[tuple[str, str]], li
         return _electrode_rows(cs)
     o, f = cs.options, cs.fom
     settings = [("Quantity", f"{o.quantity} ({cs.y_unit})"), ("Selection", _where(o)),
-                ("Model", cal.MODEL_LABELS[cs.model] + (" (chosen by AIC)" if o.model == "auto" else "")),
+                ("Model", cal.MODEL_LABELS[cs.model] + (" (chosen by AICc)" if o.model == "auto" else "")),
                 *([("Response", sa.NORMALISATIONS[o.normalise] + ", per electrode")] if o.normalise in ("delta", "percent") else []),
                 ("Concentration unit", cs.conc_unit),
                 ("σ for LOD / LOQ", {"auto": "blank if available, else residuals", "blank": "blank measurements",
@@ -319,15 +319,8 @@ def _calibration_section(cs: sa.CalibrationStudy, key: int, with_figures: bool, 
         if has_rec:                                          # next to the calibration, so the page does not spill over
             sec.blocks.append(_figure(f"study/recovery_{index}_{safe_name(o.quantity)}.png", "Spike recovery",
                                       ("study-rec", key, index), lambda fig, p: plots.study_recovery(fig, cs, p), (5.6, 4.2), 0.42))
-    rows = []
-    for k, fit in cs.fits.items():
-        if fit.ok:
-            rows.append([cal.MODEL_LABELS[k] + (" ✓" if k == cs.model else ""), f"{fit.r2:.4f}", g(fit.adj_r2, 4), g(fit.rmse, 3), g(fit.aic, 4),
-                         ", ".join(f"{p.name}={g(p.value, 4)}" for p in fit.params)])
-        else:
-            rows.append([cal.MODEL_LABELS[k], "—", "—", "—", "—", fit.message])
-    sec.blocks.append(TableBlock(["Model", "R²", "adj R²", "RMSE", "AIC", "Parameters"], rows,
-                                 "Model comparison (lower AIC is better)", align_right_from=1))
+    heads, rows, caption = sa.model_table(cs)
+    sec.blocks.append(TableBlock(heads, rows, caption, align_right_from=1))
     if cs.samples:
         sec.blocks.append(TableBlock(
             ["Sample", "Response", f"Found ({cs.conc_unit})", "95 % interval", f"Expected ({cs.conc_unit})", "Recovery"],

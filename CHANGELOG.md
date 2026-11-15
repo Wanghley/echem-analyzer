@@ -11,6 +11,12 @@ uses [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`, tagged `vM
   repository* button; *Help ▸ About* has **Copy citation** and **Copy BibTeX**; every report says how to cite, and a datasheet has a "Cite as" row. The license is
   in the macOS disk image, the Windows zip (and shown by the installer) and the Debian package.
 
+### Fixed
+- **The automatic model choice no longer favours curves on a few points.** It compared models by AIC, which is biased towards extra parameters when there
+  are only 5–8 standards, and it compared models fitted to different standards (the log-linear model leaves out a zero standard). It now uses AICc on
+  the same standards, prefers the simpler model when two are within 2 of each other, and the model table shows Δ and the Akaike weight. On 200 simulated
+  6-point straight-line calibrations it chose a curve 40 % of the time before and 8 % now. *This can change which model "Automatic" picks for an existing study.*
+
 ### Changed
 - **New app icon** (a dark tile with an "E" drawn from voltammogram curves) in the app, the Dock and window icon, the start page, About and reports, and the
   macOS, Windows and Linux packages. The Windows icon now has all its sizes (16–256 px).

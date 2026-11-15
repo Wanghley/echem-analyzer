@@ -52,6 +52,18 @@ class ModelFit:
     def residuals(self) -> np.ndarray:
         return self.y - self.predict(self.x)
 
+    @property
+    def aicc(self) -> float:
+        """AIC with the small-sample correction, for least squares: n·ln(SSE/n) + 2K + 2K(K+1)/(n − K − 1), K = parameters + 1.
+
+        K counts the error variance as well as the model's parameters, which is the form for Gaussian least squares.  NaN when
+        there is no spare degree of freedom (n ≤ K + 1): such a model cannot be compared at all.
+        """
+        n, big_k = len(self.x), len(self.params) + 1
+        if not self.ok or not math.isfinite(self.aic) or n - big_k - 1 <= 0:
+            return NAN
+        return self.aic + 2.0 + 2.0 * big_k * (big_k + 1) / (n - big_k - 1)
+
 
 def _clean(x, y):
     x = np.asarray(x, float)
@@ -160,10 +172,51 @@ def fit_all(x, y) -> dict[str, ModelFit]:
     return {LINEAR: fit_linear(x, y), LOGLIN: fit_loglinear(x, y), MICHAELIS: fit_michaelis(x, y), HILL: fit_hill(x, y)}
 
 
+@dataclass
+class ModelRank:
+    """One candidate calibration model in the comparison: AICc, how far it is from the best, and its Akaike weight."""
+    key: str
+    aicc: float
+    delta: float            # AICc − the best AICc (0 for the best)
+    weight: float           # Akaike weight: the share of support the data give this model among those compared
+    n_params: int
+
+
+PARSIMONY_DELTA = 2.0       # models within this AICc of the best are statistically hard to tell apart: the simplest of them wins
+_SIMPLICITY = {LINEAR: 0, LOGLIN: 1, MICHAELIS: 2, HILL: 3}
+
+
+def rank_models(fits: dict[str, ModelFit]) -> list[ModelRank]:
+    """Rank the converged models by AICc, best first.
+
+    Only models fitted to the same standards are compared: the log-linear model drops a zero concentration, and an AIC
+    computed on fewer points is not comparable with one computed on more.  Models with no spare degree of freedom are left out.
+    """
+    converged = {k: f for k, f in fits.items() if f.ok}
+    if not converged:
+        return []
+    n_all = max(len(f.x) for f in converged.values())
+    usable = {k: f for k, f in converged.items() if len(f.x) == n_all and math.isfinite(f.aicc)}
+    if not usable:
+        return []
+    best = min(f.aicc for f in usable.values())
+    rel = {k: math.exp(-(f.aicc - best) / 2.0) for k, f in usable.items()}
+    total = sum(rel.values())
+    ranks = [ModelRank(k, usable[k].aicc, usable[k].aicc - best, rel[k] / total, len(usable[k].params)) for k in usable]
+    return sorted(ranks, key=lambda r: (r.delta, _SIMPLICITY.get(r.key, 9)))
+
+
 def best_model(fits: dict[str, ModelFit]) -> Optional[str]:
-    """Lowest AIC among converged fits that have at least one spare degree of freedom."""
-    cand = [(f.aic, k) for k, f in fits.items() if f.ok and math.isfinite(f.aic) and len(f.x) > len(f.params) + 0]
-    return min(cand)[1] if cand else None
+    """The model the automatic choice uses: lowest AICc on a common set of points, preferring the simpler model within 2 units.
+
+    A curved model has to earn its extra parameters: when a straight line is within :data:`PARSIMONY_DELTA` of the best,
+    the line is used, because it gives a plain sensitivity and detection limit and does not bend towards noise.
+    """
+    ranks = rank_models(fits)
+    if not ranks:
+        return None
+    near = [r for r in ranks if r.delta < PARSIMONY_DELTA]
+    return min(near, key=lambda r: (_SIMPLICITY.get(r.key, 9), r.delta)).key
 
 
 # --------------------------------------------------------------------------- linear range and figures of merit

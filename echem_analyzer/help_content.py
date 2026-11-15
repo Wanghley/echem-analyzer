@@ -282,7 +282,7 @@ and set many rows at once with <i>Set for selected…</i>.</p>
     Topic("calibration", "Sensor study", "Calibration and figures of merit", """
 <h2>Calibration and figures of merit</h2>
 <ul>
-<li><b>Models:</b> linear, log-linear (Nernstian), Michaelis–Menten / Langmuir, Hill. “Automatic” picks the lowest AIC; all are shown with R²,
+<li><b>Models:</b> linear, log-linear (Nernstian), Michaelis–Menten / Langmuir, Hill. “Automatic” picks the lowest AICc (on the same standards, and the simpler model when two are within 2); all are shown with R²,
 adjusted R², RMSE and AIC so you can see how close the call was.</li>
 <li><b>Sensitivity</b> S = slope (response per concentration unit; per decade for log-linear; initial slope y<sub>max</sub>/K for Michaelis–Menten).</li>
 <li><b>LOD</b> = k·σ/S (k = 3 by default, 3.3 in ICH style; set in <i>Settings ▸ Analysis</i>), <b>LOQ</b> = 10σ/S. σ is the standard deviation of blank
@@ -416,7 +416,7 @@ snapshot of the results. A save writes a temporary file first, so a crash cannot
         ("CPE", "Constant-phase element, a non-ideal capacitor Z = 1 / (Q(jω)<sup>n</sup>)."),
         ("ECSA", "Electrochemically active surface area."),
         ("C<sub>dl</sub>", "Double-layer capacitance."),
-        ("AIC", "Akaike information criterion: balances fit and number of parameters; lower is better."),
+        ("AICc", "Akaike information criterion with a small-sample correction: balances fit and number of parameters; lower is better, and a difference under 2 is not meaningful."),
         ("Inverse prediction", "Reading an unknown concentration off a fitted calibration, with its uncertainty."),
         ("Nernstian slope", "59.16 / z mV per decade of activity at 25 °C."),
     ], ("Term", "Meaning"))),

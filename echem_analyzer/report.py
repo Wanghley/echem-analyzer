@@ -354,7 +354,7 @@ def build_report(data: ProjectData, with_figures: bool = True) -> Report:
         "Cyclic voltammetry: the anodic peak is the maximum on the positive-going sweep and the cathodic peak the "
         "minimum on the negative-going sweep; charge is ∫ i dt per sweep and the apparent capacitance "
         "(Q_a − Q_c)/(2ΔE) also contains any Faradaic current. "
-        "Sensor study: calibrations are least-squares fits (linear, log-linear, Michaelis–Menten or Hill, chosen by AIC); "
+        "Sensor study: calibrations are least-squares fits (linear, log-linear, Michaelis–Menten or Hill, chosen by AICc); "
         "sensitivity is the slope, LOD = kσ/S and LOQ = 10σ/S with σ from blank replicates or the fit residuals, and "
         "unknowns are read from the fitted curve by inverse prediction. Reproducibility is the RSD between electrodes "
         "at the same concentration, stability the retention of a response over time, selectivity the response to "
