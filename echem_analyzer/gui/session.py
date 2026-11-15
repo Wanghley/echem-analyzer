@@ -9,7 +9,7 @@ from PySide6.QtCore import QObject, QSettings, Signal
 from .. import __version__, dataqc, io_palmsens, readers
 from ..ca_analysis import detect_step_events, sync_step_lists
 from ..cv_analysis import CVRun, group_cv_runs
-from ..analyzers import ANALYZERS, ResponseSpec, upsert_responses
+from ..analyzers import ANALYZERS, ResponseSpec, stale_responses, upsert_responses
 from ..models import KIND_CA, KIND_CV, CAAnalysisSettings, CVSettings, Curve, DataFile, Response
 from ..labels import curve_run_label, curve_short_label, file_short, run_label  # noqa: F401 (re-exported)
 from ..presets import PresetStore
@@ -32,6 +32,7 @@ class Session(QObject):
     analysis_changed = Signal(str)       # uid of the CA curve (or CV run) whose settings changed
     project_changed = Signal()           # project name / path / unsaved state changed
     responses_changed = Signal()         # the sensor study's table changed
+    analysis_params_changed = Signal()   # the settings of some analysis changed (numbers sent earlier may now be out of date)
 
     def __init__(self, qsettings: Optional[QSettings] = None, presets_path: Optional[Path] = None):
         super().__init__()
@@ -238,11 +239,12 @@ class Session(QObject):
     def set_params(self, analyzer_key: str, uid: str, params: dict) -> None:
         self.extras.setdefault("analysis_params", {})[f"{analyzer_key}|{uid}"] = dict(params)
         self.touch()
+        self.analysis_params_changed.emit()
 
     def add_responses(self, curve: Curve, analyzer_key: str, specs: list[ResponseSpec]) -> list[Response]:
         """Send an analysis's numbers to the study. Existing rows are updated in place (the concentration, group, time,
-        role and notes the user typed are kept)."""
-        out = upsert_responses(self.responses, curve, analyzer_key, specs)
+        role and notes the user typed are kept). Each row keeps the settings the analysis was run with."""
+        out = upsert_responses(self.responses, curve, analyzer_key, specs, params=self.get_params(analyzer_key, curve.uid))
         self.touch()
         self.responses_changed.emit()
         return out
@@ -278,6 +280,26 @@ class Session(QObject):
                 setattr(row, k, v)
             self.touch()
             self.responses_changed.emit()
+
+    def stale_responses(self) -> list[Response]:
+        """Rows whose analysis settings have changed since their number was sent."""
+        return stale_responses(self.responses, self.extras.get("analysis_params"))
+
+    def update_stale_responses(self) -> int:
+        """Run each out-of-date analysis again with the settings stored now and refresh its rows; returns how many rows changed.
+
+        What the user typed into a row (concentration, group, time, role, note) is kept, as when sending again by hand.
+        """
+        pairs = list(dict.fromkeys((r.source_uid, r.analyzer) for r in self.stale_responses()))
+        n = 0
+        for uid, key in pairs:
+            curve = self.curve(uid)
+            if curve is None or key not in ANALYZERS:
+                continue
+            res = ANALYZERS[key].run(curve, self.get_params(key, uid))
+            if res.ok and res.responses:
+                n += len(self.add_responses(curve, key, res.responses))
+        return n
 
     def remove_responses(self, ids: list[str]) -> None:
         keep = [r for r in self.responses if r.id not in set(ids)]

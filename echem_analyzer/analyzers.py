@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field, replace
-from typing import Any, Optional
+from typing import Any, Optional, Sequence
 
 import numpy as np
 
@@ -591,11 +591,14 @@ def default_analyzer(kind: str) -> Analyzer:
     return for_kind(kind)[0]
 
 
-def upsert_responses(responses: list[Response], curve: Curve, analyzer_key: str, specs: list[ResponseSpec]) -> list[Response]:
+def upsert_responses(responses: list[Response], curve: Curve, analyzer_key: str, specs: list[ResponseSpec],
+                     params: Optional[dict[str, Any]] = None) -> list[Response]:
     """Add an analysis's numbers to ``responses`` (in place), or update the rows it already put there.
 
     A row's id is ``uid|analyzer|quantity|suffix``, so analysing again refreshes the value while the concentration,
     group, time, role and note the user typed are kept.  A concentration written in the title ('10 µM') is the first guess.
+    ``params`` are the analysis settings the numbers were computed with; each row keeps a copy, so the report can reproduce
+    exactly the number in the table and the Study tab can tell when the settings have moved on since.
     """
     guess = guess_conc(curve)
     label = curve_run_label(curve)
@@ -609,5 +612,25 @@ def upsert_responses(responses: list[Response], curve: Curve, analyzer_key: str,
             responses.append(row)
         row.source_label = f"{label} · {sp.suffix}" if sp.suffix else label
         row.technique, row.quantity, row.unit, row.value, row.sd = curve.kind, sp.quantity, sp.unit, float(sp.value), sp.sd
+        if params is not None:
+            row.params = dict(params)
         out.append(row)
     return out
+
+
+def settings_changed(row: Response, stored: Optional[dict[str, Any]]) -> bool:
+    """True when the settings now stored for the measurement differ from the ones this number was computed with.
+
+    ``stored`` is what the project holds for ``analyzer|uid`` (None: nothing, which means the defaults).  A number without a
+    snapshot, from an older project, cannot be judged, and a number that did not come from an analysis is never stale.
+    """
+    an = ANALYZERS.get(row.analyzer)
+    if an is None or row.params is None:
+        return False
+    return an.params_for(row.params) != an.params_for(stored)
+
+
+def stale_responses(responses: Sequence[Response], analysis_params: Optional[dict[str, Any]]) -> list[Response]:
+    """The rows whose analysis settings have changed since the number was sent (see :func:`settings_changed`)."""
+    stored = analysis_params or {}
+    return [r for r in responses if settings_changed(r, stored.get(f"{r.analyzer}|{r.source_uid}"))]

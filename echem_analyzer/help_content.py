@@ -278,6 +278,9 @@ other follows from the slope. Use <i>Window from / to</i> to skip the first mome
     ], ("Column", "Meaning")) + """
 <p>Rows already in the table keep what you typed when you analyse again. Add rows by hand with <i>Add number…</i> (for numbers measured elsewhere)
 and set many rows at once with <i>Set for selected…</i>.</p>
+<p>Each number remembers the analysis settings it was computed with, and the report uses those, so the report and the table always agree. If you change the
+settings of an analysis afterwards, its rows are marked <b>↻</b> and still hold the old value until you press <i>Update changed numbers</i>, which recomputes them
+(what you typed in the table is kept).</p>
 <p>The studies: <a href="topic:calibration">calibration</a>, <a href="topic:repro">reproducibility, stability, selectivity, recovery</a>.</p>
 """),
     Topic("calibration", "Sensor study", "Calibration and figures of merit", """

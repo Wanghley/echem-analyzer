@@ -263,6 +263,7 @@ class Response:
     role: str = "standard"         # standard | blank | sample
     use: bool = True
     note: str = ""
+    params: Optional[dict[str, Any]] = None   # the analysis settings in effect when the number was computed (None: sent by an older version)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

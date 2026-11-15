@@ -513,7 +513,9 @@ def analysis_sections(data: ProjectData, with_figures: bool = True) -> list[Sect
     seen_per_analyzer: dict[str, int] = {}
     for uid, akey in pairs[:MAX_ANALYSES]:
         c, an = curves[uid], ANALYZERS[akey]
-        params = an.params_for((data.extras.get("analysis_params") or {}).get(f"{akey}|{uid}"))
+        # the settings the table's number was computed with; a project from before they were kept falls back to what is stored now
+        snapshot = next((r.params for r in data.responses if r.source_uid == uid and r.analyzer == akey and r.params is not None), None)
+        params = an.params_for(snapshot if snapshot is not None else (data.extras.get("analysis_params") or {}).get(f"{akey}|{uid}"))
         res = an.run(c, params)
         k = seen_per_analyzer.get(akey, 0)
         seen_per_analyzer[akey] = k + 1

@@ -12,6 +12,11 @@ uses [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`, tagged `vM
   in the macOS disk image, the Windows zip (and shown by the installer) and the Debian package.
 
 ### Fixed
+- **The report can no longer disagree with the study table.** A number sent to the study kept its value, but the report re-ran the analysis with whatever settings
+  the measurement had *now*, so changing a window or baseline after sending gave a report whose figure and settings did not match the number in the table. Each number
+  now keeps the settings it was computed with and the report uses them. If settings change afterwards, the rows are marked ↻ in the Responses table and
+  **Update changed numbers** recomputes them in one step, keeping what you typed (concentration, electrode, role, note). Projects from before this version have no
+  snapshot and behave as they did.
 - **"Add all of this technique" now uses the settings you tuned.** It ran the analysis on every other measurement with *that measurement's* settings, which for any
   measurement you had not opened are the defaults, so tuning a window or baseline on one DPV and adding all of them silently gave the others different
   numbers (and a report that re-ran them with the same defaults). The settings on screen are now applied to all of them and remembered for each. If some measurements

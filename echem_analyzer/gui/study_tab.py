@@ -190,11 +190,19 @@ class ResponsesPanel(QWidget):
         self.filter = QComboBox()
         self.filter.currentIndexChanged.connect(self.rebuild)
         bar.addWidget(self.filter)
+        self.update_button = QPushButton("Update changed numbers")
+        self.update_button.setToolTip("Run the analyses again with the settings they have now and refresh the numbers marked ↻. "
+                                      "What you typed in the table (concentration, electrode, time, role, note) is kept.")
+        self.update_button.clicked.connect(self.update_changed)
+        self.update_button.setVisible(False)
+        bar.addWidget(self.update_button)
         for text, fn in (("Add number…", self.add_manual), ("Set for selected…", self.bulk), ("Remove selected", self.remove)):
             b = QPushButton(text)
             b.clicked.connect(fn)
             bar.addWidget(b)
         lay.addLayout(bar)
+        self.stale_notice = Notice()
+        lay.addWidget(self.stale_notice)
         card = Card(margins=10)
         self.table = make_table()
         self.table.setColumnCount(len(COLS))
@@ -208,13 +216,50 @@ class ResponsesPanel(QWidget):
         card.body.addWidget(self.empty)
         lay.addWidget(card, 1)
         session.responses_changed.connect(self.rebuild)
+        session.analysis_params_changed.connect(self.refresh_stale)
         self.rebuild()
+
+    # ---- numbers whose analysis settings changed after they were sent
+    STALE_TIP = ("The settings of this analysis were changed after the number was sent, so the table still holds the value from the old settings "
+                 "(and so does the report). Press “Update changed numbers” to recompute it.")
+
+    def stale_ids(self) -> set[str]:
+        return {r.id for r in self.session.stale_responses()}
+
+    def refresh_stale(self) -> None:
+        """Mark the rows that are out of date, without rebuilding the table (this runs on every settings edit)."""
+        stale = self.stale_ids()
+        self._updating = True
+        try:
+            for i, r in enumerate(self._rows):
+                item = self.table.item(i, C_SRC)
+                if item is not None:
+                    item.setText(("↻ " if r.id in stale else "") + r.source_label)
+                    item.setToolTip(self.STALE_TIP if r.id in stale else "")
+        finally:
+            self._updating = False
+        self._show_stale(stale)
+
+    def _show_stale(self, stale: set[str]) -> None:
+        self.update_button.setVisible(bool(stale))
+        if not stale:
+            self.stale_notice.setVisible(False)
+            return
+        n_meas = len({(r.source_uid, r.analyzer) for r in self.session.responses if r.id in stale})
+        self.stale_notice.show_message(
+            f"{len(stale)} number(s) from {n_meas} measurement(s) were computed with analysis settings that have changed since (marked ↻). "
+            "They still hold the old values, and so would a report. <i>Update changed numbers</i> recomputes them.", "warning")
+
+    def update_changed(self) -> int:
+        """Recompute every out-of-date number with the settings it has now; returns how many rows were refreshed."""
+        return self.session.update_stale_responses()
 
     def rebuild(self) -> None:
         fill_combo(self.filter, sa.quantities(self.session.responses) + sorted({r.quantity for r in self.session.responses} - set(sa.quantities(self.session.responses))),
                    first="All quantities")
         q = self.filter.currentText()
         self._rows = [r for r in self.session.responses if self.filter.currentIndex() == 0 or r.quantity == q]
+        stale = self.stale_ids()
         self._updating = True
         try:
             self.table.setRowCount(len(self._rows))
@@ -230,7 +275,9 @@ class ResponsesPanel(QWidget):
                         it.setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
                     self.table.setItem(i, col, it)
                 put(C_USE, "", check=r.use)
-                put(C_SRC, r.source_label)
+                put(C_SRC, ("↻ " if r.id in stale else "") + r.source_label)
+                if r.id in stale:
+                    self.table.item(i, C_SRC).setToolTip(self.STALE_TIP)
                 put(C_TECH, r.technique)
                 put(C_QTY, r.quantity)
                 put(C_VAL, g(r.value, 5) + (f" ± {g(r.sd, 2)}" if r.sd else ""))
@@ -248,6 +295,7 @@ class ResponsesPanel(QWidget):
         finally:
             self._updating = False
         self.empty.setVisible(not self.session.responses)
+        self._show_stale(stale)
 
     def _edited(self, it: QTableWidgetItem) -> None:
         if self._updating or it.row() >= len(self._rows):
