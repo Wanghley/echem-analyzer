@@ -54,6 +54,11 @@ uses [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`, tagged `vM
   6-point straight-line calibrations it chose a curve 40 % of the time before and 8 % now. *This can change which model "Automatic" picks for an existing study.*
 
 ### Changed
+- **Plots are colour-blind safe by default, and the interface is easier to read.** New installs start with the Okabe–Ito palette, now ordered so that neighbouring series stay
+  at least 8 apart (OKLab ΔE × 100) under protan and deuteran simulation and 15 apart under normal vision (before: neighbours as close as 7.6, and the old blue / orange /
+  green set had magenta and grey 1 apart for protan readers, which stays available as *Classic*; people who already chose a palette in Settings keep it). The colours that
+  carry meaning in a plot (the peak window against an interferent, a step marker against a sample) are held to the same distance, and a test checks all of it. Secondary text
+  (labels, hints, placeholders) now meets 4.5:1 contrast, the outline of buttons and inputs meets 3:1, and every control that takes keyboard focus shows it (before only text inputs did).
 - **New app icon** (a dark tile with an "E" drawn from voltammogram curves) in the app, the Dock and window icon, the start page, About and reports, and the
   macOS, Windows and Linux packages. The Windows icon now has all its sizes (16–256 px).
 

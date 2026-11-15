@@ -16,6 +16,7 @@ class Palette:
     surface2: str
     border: str
     border_strong: str
+    border_control: str          # outline of a button or input: 3:1 against the surface it sits on (WCAG non-text contrast)
     # text
     text: str
     muted: str
@@ -47,8 +48,8 @@ class Palette:
 
 
 LIGHT = Palette(
-    name="light", bg="#F4F6F9", surface="#FFFFFF", surface2="#F1F4F8", border="#E1E6ED", border_strong="#C9D1DC",
-    text="#18212F", muted="#5B6678", faint="#98A2B3",
+    name="light", bg="#F4F6F9", surface="#FFFFFF", surface2="#F1F4F8", border="#E1E6ED", border_strong="#C9D1DC", border_control="#7F8A9C",
+    text="#18212F", muted="#5B6678", faint="#656F80",
     accent="#2563EB", accent_soft="#E6EEFD", accent_text="#FFFFFF",
     success="#15803D", success_soft="#E4F5EA", warning="#B45309", warning_soft="#FDF1DC",
     danger="#C62828", danger_soft="#FCE8E8",
@@ -59,8 +60,8 @@ LIGHT = Palette(
 )
 
 DARK = Palette(
-    name="dark", bg="#0F141B", surface="#171D26", surface2="#1F2733", border="#2A3342", border_strong="#3A4558",
-    text="#E7EBF1", muted="#9AA5B6", faint="#657185",
+    name="dark", bg="#0F141B", surface="#171D26", surface2="#1F2733", border="#2A3342", border_strong="#3A4558", border_control="#66768F",
+    text="#E7EBF1", muted="#9AA5B6", faint="#8794A8",
     accent="#5B9DFF", accent_soft="#1B2E4D", accent_text="#0B1220",
     success="#4ADE80", success_soft="#12301F", warning="#FBBF24", warning_soft="#33280E",
     danger="#F87171", danger_soft="#3A1A1A",
@@ -74,15 +75,18 @@ PALETTES = {"light": LIGHT, "dark": DARK}
 MODES = ("system", "light", "dark")
 
 # Plot colour variants: only the data colours change, never the window chrome.
-# "colorblind" is the Okabe-Ito set (distinguishable with the common colour-vision deficiencies);
+# "colorblind" is the Okabe-Ito set, the default: its hues are ordered so that neighbouring series stay at least 8 apart (OKLab ΔE x 100)
+# under protan and deuteran simulation and 15 apart under normal vision, and the pairs the plots use for meaning (the peak against its
+# window, an interferent against the analyte) are checked the same way; tests/test_palette_safety.py holds all of it to those numbers.
+# "default" is the classic blue / orange / green set, which is not colour-blind safe (magenta and grey are 1 apart under protan simulation).
 # "greyscale" survives black-and-white printing.
 _VARIANTS = {
     ("colorblind", "light"): dict(
-        series=("#0072B2", "#D55E00", "#009E73", "#CC79A7", "#56B4E9", "#E69F00", "#444444", "#999999"),
+        series=("#0072B2", "#D55E00", "#CC79A7", "#E69F00", "#56B4E9", "#009E73", "#595959", "#999999"),
         trace="#0072B2", smooth="#003B5C", step="#E69F00", window="#009E73", plateau="#009E73", fit="#111111", cx="#D55E00"),
     ("colorblind", "dark"): dict(
-        series=("#56B4E9", "#E69F00", "#34D399", "#E8A0C9", "#F0E442", "#FF8A5B", "#D1D5DB", "#9CA3AF"),
-        trace="#56B4E9", smooth="#BFE3F7", step="#E69F00", window="#34D399", plateau="#6EE7B7", fit="#E5E7EB", cx="#FF8A5B"),
+        series=("#4FA6EE", "#FF7A45", "#F2B0D8", "#E69F00", "#A5DCF7", "#34D399", "#D1D5DB", "#8B95A5"),
+        trace="#4FA6EE", smooth="#BFE3F7", step="#E69F00", window="#34D399", plateau="#6EE7B7", fit="#E5E7EB", cx="#FF5C5C"),
     ("greyscale", "light"): dict(
         series=("#111111", "#666666", "#333333", "#999999", "#4D4D4D", "#BFBFBF", "#1F1F1F", "#808080"),
         trace="#111111", smooth="#000000", step="#666666", window="#999999", plateau="#4D4D4D", fit="#000000", cx="#000000"),

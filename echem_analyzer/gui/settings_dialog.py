@@ -90,7 +90,7 @@ class SettingsDialog(QDialog):
         w, lay = self._page("Plots", "Applies to every plot in the window and in exported reports. "
                                      "Publication style gives boxed axes, inward ticks and serif text, as in a journal figure.")
         self.style_box = _combo([("Modern (grid, open axes)", "modern"), ("Publication (boxed, inward ticks, serif)", "publication")])
-        self.palette_box = _combo([("Default", "default"), ("Colour-blind safe (Okabe–Ito)", "colorblind"), ("Greyscale (black-and-white print)", "greyscale")])
+        self.palette_box = _combo([("Colour-blind safe (Okabe–Ito)", "colorblind"), ("Classic (blue, orange, green)", "default"), ("Greyscale (black-and-white print)", "greyscale")])
         self.font = QSlider(Qt.Horizontal)
         self.font.setRange(80, 160)
         self.font.setSingleStep(5)

@@ -48,7 +48,7 @@
 - **Sensor-specific analysis.** Ion-selective electrodes (Nernstian region, IUPAC detection limit, slope against theory), label-free and signal-off sensors (change from each electrode's own blank), and wearable sensing (t90 / t95, recovery, baseline drift, temperature coefficient). Calibration diagnostics flag the standards that distort a fit and give every unknown a 95 % interval.
 - **At the bench and in scripts.** Bench calculators (dilutions, standard-addition volumes, expected peak current and current range, Nernst slope, ionic strength), import-time data checks, a window-free command line (`report`, `workbook`, `datasheet`, `package`, `qc`, `convert`) and a self-describing data package.
 - **Methods you can check.** A searchable in-app guide (`F1`) shows the formulas behind every number; warnings point at what looks wrong instead of hiding it.
-- **Pleasant to use.** Light and dark themes, publication-style and colour-blind-safe plots, resizable panels that remember their size, presets, and drag-and-drop.
+- **Pleasant to use.** Light and dark themes, publication-style plots in a colour-blind-safe palette by default, resizable panels that remember their size, presets, and drag-and-drop.
 - **Keeps itself up to date.** Checks for a new release, verifies the download and installs it, asking about unsaved work first.
 
 ## 🔬 What it analyses

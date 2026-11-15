@@ -72,8 +72,8 @@ Sizes are remembered between sessions (per user, not per project).
   (standard addition, peaks, EIS, potentiometry, calibration and LOD/LOQ, reproducibility, stability, selectivity, electrode studies),
   the keyboard shortcuts, a glossary and troubleshooting.
 * **Settings** (`Ctrl/⌘+,` or the gear button), applied at once and saved in your user folder:
-  *Plots*: **modern** or **publication** style (boxed axes, inward and minor ticks, serif text), **colour-blind-safe** (Okabe–Ito) or
-  **greyscale** colours, text size, with a live preview; *Analysis*: LOD factor k (3 or 3.3) and default concentration unit;
+  *Plots*: **modern** or **publication** style (boxed axes, inward and minor ticks, serif text), **colour-blind-safe** (Okabe–Ito, the default for new installs: neighbouring series stay apart for the common kinds of colour-blindness),
+  **classic** (blue, orange, green) or **greyscale** colours, text size, with a live preview; *Analysis*: LOD factor k (3 or 3.3) and default concentration unit;
   *Reports*: analyst and institution on the cover, figure resolution (150–600 dpi), A4 / Letter; *Files*: recent projects, reset.
   Exports always use a white background with your plot style and palette.
 

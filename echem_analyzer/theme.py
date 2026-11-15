@@ -199,7 +199,7 @@ QLabel#SettingsTitle {{ font-size: 18px; font-weight: 700; color: {p.text}; }}
 QLabel#SettingsHint {{ color: {p.muted}; font-size: 11.5px; }}
 
 /* ---- buttons ---- */
-QPushButton, QToolButton#Soft {{ background: {p.surface}; color: {p.text}; border: 1px solid {p.border_strong};
+QPushButton, QToolButton#Soft {{ background: {p.surface}; color: {p.text}; border: 1px solid {p.border_control};
                                  border-radius: 7px; padding: 5px 12px; }}
 QPushButton:hover, QToolButton#Soft:hover {{ background: {p.surface2}; }}
 QPushButton:pressed {{ background: {p.accent_soft}; }}
@@ -213,13 +213,22 @@ QPushButton[primary="true"]:disabled {{ background: {p.surface2}; color: {p.fain
 QPushButton[flat="true"] {{ background: transparent; border: 1px solid transparent; color: {p.accent}; }}
 QPushButton[flat="true"]:hover {{ background: {p.accent_soft}; }}
 
+/* ---- keyboard focus: every control that can take focus shows it (the default dotted rectangle is switched off above) ---- */
+QPushButton:focus {{ border: 2px solid {p.accent}; padding: 4px 11px; }}       /* 2 px ring, 1 px less padding: the button does not change size */
+QToolButton:focus {{ border: 1px solid {p.accent}; }}
+QPushButton[primary="true"]:focus {{ border: 2px solid {p.text}; padding: 4px 11px; }}
+QCheckBox:focus, QRadioButton:focus {{ color: {p.accent}; background: {p.accent_soft}; border-radius: 5px; }}      /* not ::indicator: styling it drops Qt's own check mark */
+QTabBar::tab:focus {{ background: {p.accent_soft}; border-radius: 6px; }}
+QTableWidget:focus, QTreeWidget:focus, QListWidget:focus, QTextBrowser:focus {{ border: 1px solid {p.accent}; }}
+QSlider::handle:focus {{ border: 2px solid {p.accent}; }}
+
 /* ---- support: the coffee button, link chips, the support card and the About window ---- */
 QPushButton#Coffee {{ background: {COFFEE_BG}; color: {COFFEE_FG}; border: 1px solid #E3C400; border-radius: 17px;
                       padding: 7px 18px 7px 14px; font-weight: 650; }}
 QPushButton#Coffee:hover {{ background: {COFFEE_BG_HOVER}; border-color: #E3C400; }}
 QPushButton#Coffee:pressed {{ background: #F2CF00; }}
 QPushButton#Coffee[compact="true"] {{ padding: 4px 13px 4px 10px; border-radius: 15px; font-size: 12px; }}
-QPushButton#Chip {{ background: {p.surface}; color: {p.text}; border: 1px solid {p.border_strong}; border-radius: 14px;
+QPushButton#Chip {{ background: {p.surface}; color: {p.text}; border: 1px solid {p.border_control}; border-radius: 14px;
                     padding: 6px 14px 6px 10px; font-weight: 500; }}
 QPushButton#Chip:hover {{ background: {p.accent_soft}; border-color: {p.accent}; color: {p.accent}; }}
 QPushButton#IconLink {{ background: transparent; border: 1px solid transparent; border-radius: 14px; padding: 5px; }}
@@ -280,10 +289,10 @@ QLabel#InfoValue {{ color: {p.text}; font-size: 12px; background: transparent; }
 QTextBrowser#Notes {{ background: {p.surface2}; border: 1px solid {p.border}; border-radius: 8px; padding: 6px; font-size: 12px; }}
 
 /* ---- form controls ---- */
-QComboBox, QSpinBox, QDoubleSpinBox {{ background: {p.surface}; color: {p.text}; border: 1px solid {p.border_strong};
+QComboBox, QSpinBox, QDoubleSpinBox {{ background: {p.surface}; color: {p.text}; border: 1px solid {p.border_control};
                                        border-radius: 7px; padding: 3px 9px; min-height: 20px;
                                        selection-background-color: {p.accent}; selection-color: {p.accent_text}; }}
-QComboBox:hover, QSpinBox:hover, QDoubleSpinBox:hover {{ border-color: {p.faint}; }}
+QComboBox:hover, QSpinBox:hover, QDoubleSpinBox:hover {{ border-color: {p.muted}; }}
 QComboBox:focus, QComboBox:on, QSpinBox:focus, QDoubleSpinBox:focus {{ border-color: {p.accent}; }}
 QComboBox:disabled, QSpinBox:disabled, QDoubleSpinBox:disabled {{ color: {p.faint}; background: {p.surface2}; border-color: {p.border}; }}
 QComboBox QAbstractItemView {{ background: {p.surface}; color: {p.text}; border: 1px solid {p.border_strong}; border-radius: 8px;
@@ -299,7 +308,7 @@ QSlider::handle:horizontal {{ background: {p.surface}; border: 2px solid {p.acce
 QSlider::handle:horizontal:hover {{ background: {p.accent_soft}; }}
 
 /* ---- inputs ---- */
-QLineEdit, QPlainTextEdit, QTextEdit {{ background: {p.surface}; color: {p.text}; border: 1px solid {p.border_strong};
+QLineEdit, QPlainTextEdit, QTextEdit {{ background: {p.surface}; color: {p.text}; border: 1px solid {p.border_control};
                                         border-radius: 7px; padding: 4px 8px; selection-background-color: {p.accent};
                                         selection-color: {p.accent_text}; }}
 QLineEdit:focus, QPlainTextEdit:focus {{ border: 1px solid {p.accent}; }}

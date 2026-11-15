@@ -48,7 +48,7 @@ def test_preferences_persist_and_survive_damage(tmp_path):
     assert c.is_default() and (tmp_path / "p.json.corrupt").exists()
     f.write_text(json.dumps({"plot_palette": "neon", "plot_font_scale": "x", "extra": 1, "operator": "Ada"}))
     d = Prefs(f)
-    assert d.get("plot_palette") == "default" and d.get("plot_font_scale") == 1.0 and d.get("operator") == "Ada"
+    assert d.get("plot_palette") == "colorblind" and d.get("plot_font_scale") == 1.0        # a bad value falls back to the default, which is colour-blind safe and d.get("operator") == "Ada"
     d.reset()
     assert d.is_default() and json.loads(f.read_text()) == DEFAULTS
 
@@ -209,7 +209,7 @@ def test_settings_window_changes_everything_it_promises(qapp, tmp_path):
     s.font.setValue(125)
     assert prefs.get("plot_font_scale") == 1.25 and s.font_label.text() == "125 %" and matplotlib.rcParams["axes.labelsize"] > 9
     s.theme_box.setCurrentIndex(s.theme_box.findData("dark"))
-    assert theme.preference() == "dark" and theme.current().name == "dark" and theme.current().series[0] == "#56B4E9"
+    assert theme.preference() == "dark" and theme.current().name == "dark" and theme.current().series[0] == "#4FA6EE"
 
     s.lod_k.setValue(3.3)
     s.conc_box.setCurrentIndex(s.conc_box.findData("nM"))

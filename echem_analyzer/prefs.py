@@ -31,7 +31,7 @@ class Pref:
 
 SCHEMA: dict[str, Pref] = {p.key: p for p in (
     Pref("plot_style", "modern", "choice", ("modern", "publication")),
-    Pref("plot_palette", "default", "choice", ("default", "colorblind", "greyscale")),
+    Pref("plot_palette", "colorblind", "choice", ("default", "colorblind", "greyscale")),
     Pref("plot_font_scale", 1.0, "float", lo=0.8, hi=1.6),
     Pref("export_dpi", 200, "choice", (150, 200, 300, 600)),
     Pref("page_size", "A4", "choice", ("A4", "Letter")),
