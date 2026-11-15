@@ -136,6 +136,11 @@ update notice when there is one), three ways in (open a project, add files, add 
 that open the matching chapter of the guide, and links to the guide, shortcuts, settings and About. **Recent projects** are under *File ▸ Open recent* (as many as *Settings ▸ Files and storage* allows; *Clear menu* empties the list),
 and an open project shows in the **Project** panel on the left: its name, an unsaved marker, where it is saved, and the files it holds.
 
+**If something goes wrong.** The app keeps a small log (about 2 MB at most) of errors and warnings, and a `crash.log` for a hard crash, in
+its folder next to the presets (`~/Library/Application Support/EchemAnalyzer/logs` on macOS, `%APPDATA%\EchemAnalyzer\logs` on Windows,
+`~/.config/echem-analyzer/logs` on Linux). An unexpected error shows a dialog with the details instead of vanishing; **Copy diagnostics** (there, and in
+*Help ▸ About*) copies the version information, the error and the end of the log, which is what a bug report needs. Nothing is sent anywhere.
+
 The **About** window (*Help ▸ About Echem Analyzer*, with the signature **Made with ♥ by Wanghley Soares Martins**) carries the author's links, and the toolbar
 always has a **Buy me a coffee** button; it opens a small card with the link. The card also slides in once when the app starts;
 close it with *Maybe later*, or choose *Don't show this at startup* (the same switch is in *Settings ▸ Files and storage*). The card never

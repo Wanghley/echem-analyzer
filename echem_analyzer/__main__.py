@@ -42,12 +42,19 @@ def main(argv: list[str] | None = None) -> int:
     if len(argv) > 1 and (argv[1] in cli.COMMANDS or argv[1] in ("-h", "--help")):
         return cli.run(argv[1:])                       # a command: no window (Qt, if needed, runs offscreen)
 
-    from . import theme
+    from . import diagnostics, theme
 
+    diagnostics.setup()                                # first, so that a failure while starting up is on record too
+    diagnostics.enable_faulthandler()
+    diagnostics.install_excepthook()
     app = _application_class()(argv)
     app.setApplicationName("Echem Analyzer")
     app.setOrganizationName("EchemAnalyzer")
     app.setWindowIcon(theme.window_icon())
+    diagnostics.install_qt_handler()
+    from .gui.crash_dialog import show_error
+
+    diagnostics.install_excepthook(show_error)         # from here on an unexpected error also says so, instead of vanishing
 
     from .gui.main_window import MainWindow
 

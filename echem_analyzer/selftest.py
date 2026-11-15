@@ -71,6 +71,30 @@ def _app_icon(ctx):
     return f"{theme.ICON_FILE.name}, {img.width()}×{img.height()}"
 
 
+@step("write a log and the diagnostics for a bug report")
+def _diagnostics(ctx):
+    """A windowed app has no console: its log, crash file and 'copy diagnostics' must work from the frozen build."""
+    import faulthandler
+    import logging
+    from . import diagnostics
+    was_enabled = faulthandler.is_enabled()
+    diagnostics.use_dir(Path(ctx["tmp"]) / "logs")
+    try:
+        diagnostics.setup()
+        diagnostics.enable_faulthandler()
+        logging.getLogger("echem_analyzer.selftest").error("selftest line")
+        text = diagnostics.diagnostics_text()
+        assert "selftest line" in text and diagnostics.version() in text, "the log or the version is missing from the diagnostics"
+        assert (diagnostics.log_dir() / diagnostics.CRASH_NAME).exists(), "no crash file"
+        return f"{len(text.splitlines())} lines"
+    finally:
+        diagnostics.shutdown()
+        diagnostics.use_dir(None)
+        faulthandler.disable()
+        if was_enabled:
+            faulthandler.enable()
+
+
 @step("trusted certificates for HTTPS")
 def _trust_store(ctx):
     from . import updater

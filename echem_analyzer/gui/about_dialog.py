@@ -4,13 +4,13 @@ from __future__ import annotations
 from typing import Optional
 
 from PySide6 import __version__ as PYSIDE_VERSION
-from PySide6.QtCore import Qt, QTimer, qVersion
-from PySide6.QtGui import QGuiApplication
+from PySide6.QtCore import Qt, QTimer, QUrl, qVersion
+from PySide6.QtGui import QDesktopServices, QGuiApplication
 from PySide6.QtWidgets import (
     QApplication, QDialog, QGridLayout, QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget,
 )
 
-from .. import __version__, about, theme, updater
+from .. import __version__, about, diagnostics, theme, updater
 from .support import Avatar, Hero, LinkButton, Signature, coffee_button, open_link, social_chips
 from .ui_kit import Card, CollapsibleCard, ElidedLabel
 from .update_manager import UpdateManager
@@ -238,9 +238,35 @@ class AboutDialog(QDialog):
         self._copy_timer.setSingleShot(True)
         self._copy_timer.timeout.connect(lambda: self.copy_btn.setText("  Copy details"))
         row.addWidget(self.copy_btn)
+        self.diag_btn = QPushButton("  Copy diagnostics")
+        self.diag_btn.setCursor(Qt.PointingHandCursor)
+        self.diag_btn.setToolTip("Copy the version information and the end of the log to the clipboard: what a bug report needs")
+        self.diag_btn.clicked.connect(self.copy_diagnostics)
+        self.log_btn = QPushButton("  Open log folder")
+        self.log_btn.setCursor(Qt.PointingHandCursor)
+        self.log_btn.setToolTip("Show the folder with the app's log file, which records errors")
+        self.log_btn.clicked.connect(self.open_log_folder)
+        self._diag_timer = QTimer(self)
+        self._diag_timer.setSingleShot(True)
+        self._diag_timer.timeout.connect(lambda: self.diag_btn.setText("  Copy diagnostics"))
+        row.addWidget(self.diag_btn)
+        row.addWidget(self.log_btn)
         row.addStretch(1)
         card.body.addLayout(row)
         return card
+
+    def copy_diagnostics(self) -> None:
+        QApplication.clipboard().setText(diagnostics.diagnostics_text())
+        self.diag_btn.setText("  Copied")
+        self._diag_timer.start(1800)
+
+    def open_log_folder(self) -> None:
+        folder = diagnostics.log_dir()
+        try:
+            folder.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            pass
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(folder)))
 
     def _copy(self) -> None:
         QApplication.clipboard().setText(details_text())
@@ -250,3 +276,5 @@ class AboutDialog(QDialog):
     def _restyle(self) -> None:
         self.logo.setPixmap(theme.app_logo(64))
         self.copy_btn.setIcon(theme.icon("copy", theme.current().text, 16))
+        self.diag_btn.setIcon(theme.icon("copy", theme.current().text, 16))
+        self.log_btn.setIcon(theme.icon("folder", theme.current().text, 16))

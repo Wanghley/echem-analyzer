@@ -6,6 +6,9 @@ uses [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`, tagged `vM
 ## [Unreleased]
 
 ### Added
+- **An error log and "Copy diagnostics".** The installed app has no console, so an exception inside a window, a Qt warning or a hard crash left no trace. The app now keeps a small
+  rotating log (and a `crash.log`) in its folder next to the presets, an unexpected error shows a dialog with the details instead of vanishing, and **Copy diagnostics**
+  (in that dialog and in *Help ▸ About*, next to *Open log folder*) copies the version information, the error and the end of the log for a bug report. Nothing is sent anywhere.
 - **A license.** The [Echem Analyzer License](LICENSE) is the MIT License with one added condition: work that you publish or share and that used the
   software must cite it, with the version used (use that stays inside your own organisation needs no citation). `CITATION.cff` gives GitHub's *Cite this
   repository* button; *Help ▸ About* has **Copy citation** and **Copy BibTeX**; every report says how to cite, and a datasheet has a "Cite as" row. The license is
