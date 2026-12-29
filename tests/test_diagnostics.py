@@ -174,7 +174,7 @@ def test_about_copies_the_diagnostics_and_opens_the_log_folder(qapp, logs, monke
     opened = []
     monkeypatch.setattr(QDesktopServices, "openUrl", staticmethod(lambda url: opened.append(url.toLocalFile()) or True))
     dlg.open_log_folder()
-    assert opened == [str(logs)]
+    assert [Path(o) for o in opened] == [Path(logs)]
 
 
 def test_the_error_dialog_shows_the_error_and_copies_the_diagnostics_without_closing(qapp, logs):

@@ -3,6 +3,7 @@
 Everything runs on synthetic data with known answers (0.8 µA per µM, a known electroactive area), so the numbers
 in the report can be checked against the truth and not only against the app's own code.
 """
+import os
 import re
 import subprocess
 import sys
@@ -195,7 +196,7 @@ def test_study_report_code_is_qt_free():
     code = ("import sys; import echem_analyzer.study_report, echem_analyzer.electrode_study; "
             "assert not [m for m in sys.modules if m.startswith('PySide6')], 'Qt was imported'")
     r = subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True,
-                       cwd=str(Path(__file__).resolve().parents[1]), env={"PYTHONPATH": str(Path(__file__).resolve().parents[1])})
+                       cwd=str(Path(__file__).resolve().parents[1]), env={**os.environ, "PYTHONPATH": str(Path(__file__).resolve().parents[1])})
     assert r.returncode == 0, r.stderr
 
 

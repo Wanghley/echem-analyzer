@@ -102,6 +102,7 @@ def fake_app(tmp_path: Path) -> Path:
     return app
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="no Unix permissions on Windows; a .deb is only built on Linux")
 def test_deb_tree_layout_and_permissions(tmp_path):
     tree = build.make_deb_tree(tmp_path / "pkg", fake_app(tmp_path), "0.4.0", "amd64", glibc="2.35")
     exe = tree / "opt/echem-analyzer/echem-analyzer"
@@ -220,7 +221,7 @@ def test_every_action_is_pinned_to_a_major_version():
 
 def test_ci_workflow_runs_the_tests_headless():
     wf = workflow("ci.yml")
-    assert "pull_request" in wf["on"] and wf["on"]["push"]["branches"] == ["main"] and wf["permissions"] == {"contents": "read"}
+    assert "pull_request" in wf["on"] and wf["on"]["push"]["branches"] == ["main", "fix/**"] and wf["permissions"] == {"contents": "read"}
     job = wf["jobs"]["test"]
     assert job["env"]["QT_QPA_PLATFORM"] == "offscreen"
     assert "uv sync --locked" in "\n".join(s.get("run", "") for s in job["steps"])
@@ -256,7 +257,8 @@ def test_the_dependencies_are_audited_every_month():
 def test_the_selftest_runs_the_whole_app_and_reports_json(qapp, tmp_path):
     from echem_analyzer.__main__ import main
     out = tmp_path / "selftest.json"
-    assert main(["echem-analyzer", "--selftest", str(out)]) == 0
+    code = main(["echem-analyzer", "--selftest", str(out)])
+    assert code == 0, out.read_text(encoding="utf-8")          # say which step failed
     doc = json.loads(out.read_text(encoding="utf-8"))
     assert doc["ok"] and doc["version"] == echem_analyzer.__version__ and doc["frozen"] is False
     assert [s["step"] for s in doc["steps"]] == ["import every module", "bundled app icon", "write a log and the diagnostics for a bug report",
@@ -340,7 +342,7 @@ def test_the_license_goes_into_the_windows_zip_the_macos_disk_image_and_the_inst
     monkeypatch.setattr(build, "find_iscc", lambda: None)                              # the installer itself is made on Windows only
     (zip_path,) = build.package_windows("9.9.9")
     with zipfile.ZipFile(zip_path) as z:
-        assert z.read("Echem-Analyzer/LICENSE.txt").decode("utf-8") == license_text and "Echem-Analyzer/EchemAnalyzer.exe" in z.namelist()
+        assert z.read("Echem-Analyzer/LICENSE.txt").decode("utf-8").replace("\r\n", "\n") == license_text and "Echem-Analyzer/EchemAnalyzer.exe" in z.namelist()
     staged = {}
     monkeypatch.setattr(build, "run", lambda cmd, **kw: staged.update(files=sorted(p.name for p in Path(cmd[cmd.index("-srcfolder") + 1]).iterdir()),
                                                                    text=(Path(cmd[cmd.index("-srcfolder") + 1]) / "LICENSE.txt").read_text(encoding="utf-8")))

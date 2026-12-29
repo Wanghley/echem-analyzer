@@ -1,5 +1,6 @@
 """Preferences, plot styles and palettes, the guide and the Settings window."""
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -50,7 +51,7 @@ def test_preferences_persist_and_survive_damage(tmp_path):
     d = Prefs(f)
     assert d.get("plot_palette") == "colorblind" and d.get("plot_font_scale") == 1.0        # a bad value falls back to the default, which is colour-blind safe and d.get("operator") == "Ada"
     d.reset()
-    assert d.is_default() and json.loads(f.read_text()) == DEFAULTS
+    assert d.is_default() and json.loads(f.read_text(encoding="utf-8")) == DEFAULTS
 
 
 def test_unwritable_settings_folder_does_not_break_the_app(tmp_path):
@@ -71,7 +72,7 @@ def test_schema_and_signature():
 def test_preferences_and_guide_are_qt_free():
     code = ("import sys; import echem_analyzer.prefs, echem_analyzer.help_content, echem_analyzer.palette, echem_analyzer.plots; "
             "assert not [m for m in sys.modules if m.startswith('PySide6')], 'Qt was imported'")
-    r = subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True, cwd=str(ROOT), env={"PYTHONPATH": str(ROOT)})
+    r = subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True, cwd=str(ROOT), env={**os.environ, "PYTHONPATH": str(ROOT)})
     assert r.returncode == 0, r.stderr
 
 

@@ -392,7 +392,7 @@ def test_macos_plan_refuses_a_folder_it_cannot_write_to_and_a_non_bundle(tmp_pat
     prep = prepared_in(tmp_path)
     with pytest.raises(UpdateError, match="not an app bundle"):
         updater.build_plan(prep, "darwin", tmp_path / "EchemAnalyzer")
-    if os.geteuid() != 0:
+    if hasattr(os, "geteuid") and os.geteuid() != 0:
         (tmp_path / "ro").chmod(0o500)
         try:
             with pytest.raises(UpdateError, match="not writable"):
@@ -417,7 +417,7 @@ def test_linux_plan(tmp_path):
     prep = prepared_in(tmp_path, "echem-analyzer_0.6.0_amd64.deb")
     plan = updater.build_plan(prep, "linux", Path("/opt/echem-analyzer/echem-analyzer"), pid=9)
     assert plan.system == "linux" and plan.argv[:2] == ["/bin/sh", str(plan.script)]
-    assert plan.argv[2:] == ["9", str(prep.path), prep.sha256, "/opt/echem-analyzer/echem-analyzer", str(plan.log)]
+    assert plan.argv[2:] == ["9", str(prep.path), prep.sha256, str(Path("/opt/echem-analyzer/echem-analyzer")), str(plan.log)]
     assert "pkexec" in updater.LINUX_SCRIPT and "cp \"$1\"" in updater.LINUX_SCRIPT       # the root-owned copy that closes the swap window
 
 
@@ -426,7 +426,8 @@ def test_launch_detaches_the_helper(tmp_path, monkeypatch):
     monkeypatch.setattr(updater.subprocess, "Popen", lambda argv, **kw: seen.update(argv=argv, kw=kw) or "proc")
     plan = updater.Plan("linux", ["/bin/sh", "x"], tmp_path / "x", tmp_path / "log")
     assert updater.launch(plan) == "proc" and seen["argv"] == ["/bin/sh", "x"]
-    assert seen["kw"]["start_new_session"] is True and seen["kw"]["close_fds"] is True
+    detached = seen["kw"].get("creationflags") if os.name == "nt" else seen["kw"].get("start_new_session")
+    assert detached and seen["kw"]["close_fds"] is True
     assert seen["kw"]["stdin"] == subprocess.DEVNULL
 
 
@@ -638,7 +639,8 @@ def test_the_update_check_trusts_a_bundled_list_even_when_the_system_has_none(mo
     import ssl
     monkeypatch.setenv("SSL_CERT_FILE", "/nonexistent")
     monkeypatch.setenv("SSL_CERT_DIR", "/nonexistent")
-    assert ssl.create_default_context().cert_store_stats()["x509_ca"] == 0           # the failure: a plain context trusts nothing here
+    if sys.platform != "win32":                    # Windows reads its own certificate store, whatever these variables say
+        assert ssl.create_default_context().cert_store_stats()["x509_ca"] == 0       # the failure: a plain context trusts nothing here
     ctx = updater.ssl_context()
     assert ctx.cert_store_stats()["x509_ca"] >= 50
     assert ctx.verify_mode == ssl.CERT_REQUIRED and ctx.check_hostname               # and it still checks certificates and host names

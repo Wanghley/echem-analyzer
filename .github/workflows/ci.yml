@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, "fix/**"]          # a fix branch is tested on every system before it is merged
   pull_request:
 
 permissions:
