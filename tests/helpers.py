@@ -15,6 +15,11 @@ FILES = [
 ]
 
 
+def all_files(folder: Path) -> list[Path]:
+    """The four files added one by one. Adding the folder itself would leave out a CSV whose session holds the same run."""
+    return [folder / n for n in FILES]
+
+
 def make_window(folder: Path) -> MainWindow:
     """A window whose settings (and presets) live in ``folder`` - never in the user's real config."""
     folder.mkdir(parents=True, exist_ok=True)

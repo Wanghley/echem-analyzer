@@ -14,7 +14,7 @@ from echem_analyzer.gui import main_window as mw
 from echem_analyzer.gui.project_dialog import ProjectInfoDialog
 from echem_analyzer.presets import PresetStore
 from echem_analyzer.project import SUFFIX, ProjectMeta
-from helpers import fill_additions, find_ca, find_cv_run, make_window, shot
+from helpers import all_files, fill_additions, find_ca, find_cv_run, make_window, shot
 
 B2_CSV = "2026-11-02 B2 GY data.csv"
 B2_PS = "2026-11-02 B2 GY data.pssession"
@@ -34,7 +34,7 @@ def critical_calls(monkeypatch) -> list:
 def test_cycle_analysis_on_real_data(qapp, real_workdir, tmp_path):
     win = make_window(tmp_path / "w")
     win.show()
-    win.load_paths([real_workdir])
+    win.load_paths(all_files(real_workdir))
     cyc = win.cv_tab.cycles
 
     assert cyc.run_combo.count() == 4                                   # A6, B2 csv, B2 pssession, B5 csv
@@ -63,7 +63,7 @@ def test_cycle_analysis_on_real_data(qapp, real_workdir, tmp_path):
 def test_cycle_tab_windows_baseline_and_scan_rate(qapp, workdir, tmp_path):
     win = make_window(tmp_path / "w")
     win.show()
-    win.load_paths([workdir])
+    win.load_paths(all_files(workdir))
     cyc = win.cv_tab.cycles
     cyc.select_run(find_cv_run(win, B2_CSV).uid)
 
@@ -98,7 +98,7 @@ def test_cycle_export_and_empty_state(qapp, workdir, tmp_path):
     win.show()
     cyc = win.cv_tab.cycles
     assert not cyc.panel.isEnabled() and cyc.run is None                          # nothing loaded yet
-    win.load_paths([workdir])
+    win.load_paths(all_files(workdir))
     cyc.select_run(find_cv_run(win, B2_PS).uid)
     cyc.table.item(0, 0).setCheckState(Qt.Unchecked)
     out = tmp_path / "cycles.csv"
@@ -111,7 +111,7 @@ def test_cycle_export_and_empty_state(qapp, workdir, tmp_path):
 def test_double_clicking_a_cv_scan_opens_its_run(qapp, workdir, tmp_path):
     win = make_window(tmp_path / "w")
     win.show()
-    win.load_paths([workdir])
+    win.load_paths(all_files(workdir))
     run = find_cv_run(win, B5_CSV)
     scan3 = run.cycles[3]
     win.cv_tab.show_curve(scan3.uid)
@@ -126,7 +126,7 @@ def test_viewing_never_dirties_but_editing_does(qapp, workdir, tmp_path):
     win = make_window(tmp_path / "w")
     s = win.session
     assert not s.dirty and not win.isWindowModified()
-    win.load_paths([workdir])
+    win.load_paths(all_files(workdir))
     assert s.dirty and win.isWindowModified()                                     # new data = unsaved change
 
     proj = tmp_path / "p.echemproj"
@@ -159,7 +159,7 @@ def test_viewing_never_dirties_but_editing_does(qapp, workdir, tmp_path):
 def test_project_roundtrip_restores_everything_without_the_original_files(qapp, workdir, tmp_path):
     a = make_window(tmp_path / "a")
     a.show()
-    a.load_paths([workdir])
+    a.load_paths(all_files(workdir))
 
     # --- CA: additions, an excluded point, a custom volume
     ca = a.ca_tab
@@ -274,7 +274,7 @@ def test_missing_extension_is_added_on_save(qapp, workdir, tmp_path):
 
 def test_unsaved_changes_prompt(qapp, workdir, tmp_path, monkeypatch):
     win = make_window(tmp_path / "w")
-    win.load_paths([workdir])
+    win.load_paths(all_files(workdir))
     monkeypatch.setattr(win, "_ask_save", lambda: mw.CANCEL)
     assert win.new_project() is False and len(win.session.files) == 4               # nothing lost
     assert win.close() is False                                                     # close is vetoed
@@ -285,7 +285,7 @@ def test_unsaved_changes_prompt(qapp, workdir, tmp_path, monkeypatch):
     assert win.new_project() is True
     assert proj.is_file() and win.session.files == [] and win.session.project_path is None
 
-    win.load_paths([workdir])
+    win.load_paths(all_files(workdir))
     monkeypatch.setattr(win, "_ask_save", lambda: mw.DISCARD)
     assert win.new_project() is True and win.session.files == [] and not win.session.dirty
 
@@ -311,7 +311,7 @@ def test_clean_or_empty_session_does_not_prompt(qapp, workdir, tmp_path, monkeyp
     win = make_window(tmp_path / "w")
     monkeypatch.setattr(win, "_ask_save", lambda: pytest.fail("must not prompt"))
     assert win.new_project() is True                                                # nothing to lose
-    win.load_paths([workdir])
+    win.load_paths(all_files(workdir))
     win.save_project_to(tmp_path / f"p{SUFFIX}")
     assert win.new_project() is True                                                # saved: nothing to lose
 
@@ -320,7 +320,7 @@ def test_corrupt_project_is_reported_and_leaves_everything_untouched(qapp, workd
     errors = critical_calls(monkeypatch)
     win = make_window(tmp_path / "w")
     win.show()
-    win.load_paths([workdir])
+    win.load_paths(all_files(workdir))
     win.ca_tab.select_curve(find_ca(win, B5_CSV).uid)
     win.ca_tab._binds["stock_conc"].setValue(7.5)
     before = (len(win.session.files), win.ca_tab.curve.uid, win.ca_tab.s.stock_conc, set(win.cv_tab.overlay._checked))
@@ -349,7 +349,7 @@ def test_save_failure_is_reported(qapp, workdir, tmp_path, monkeypatch):
 def test_ca_presets_save_apply_delete(qapp, workdir, tmp_path):
     win = make_window(tmp_path / "w")
     win.show()
-    win.load_paths([workdir])
+    win.load_paths(all_files(workdir))
     ca = win.ca_tab
     b2, b5 = find_ca(win, B2_CSV), find_ca(win, B5_CSV)
     ca.select_curve(b2.uid)
@@ -388,7 +388,7 @@ def test_ca_presets_save_apply_delete(qapp, workdir, tmp_path):
 
 def test_presets_persist_across_sessions(qapp, workdir, tmp_path):
     a = make_window(tmp_path / "w")
-    a.load_paths([workdir])
+    a.load_paths(all_files(workdir))
     fill_additions(a.ca_tab, 99.0, 5.0, 2.0)
     a.ca_tab.preset_bar.save_named("mine")
     b = make_window(tmp_path / "w")                                                    # same config folder
@@ -399,7 +399,7 @@ def test_presets_persist_across_sessions(qapp, workdir, tmp_path):
 def test_cv_presets_carry_the_protocol_and_supply_a_missing_scan_rate(qapp, workdir, tmp_path):
     win = make_window(tmp_path / "w")
     win.show()
-    win.load_paths([workdir])
+    win.load_paths(all_files(workdir))
     cyc = win.cv_tab.cycles
     cyc.select_run(find_cv_run(win, B2_PS).uid)
     cyc.chk_an.setChecked(True)
@@ -423,7 +423,7 @@ def test_cv_presets_carry_the_protocol_and_supply_a_missing_scan_rate(qapp, work
 def test_export_all_results(qapp, workdir, tmp_path):
     win = make_window(tmp_path / "w")
     win.show()
-    win.load_paths([workdir])
+    win.load_paths(all_files(workdir))
     win.ca_tab.select_curve(find_ca(win, B2_CSV).uid)
     fill_additions(win.ca_tab)
     win.cv_tab.cycles.select_run(find_cv_run(win, B2_PS).uid)
@@ -467,7 +467,7 @@ def test_project_info_dialog_and_title(qapp, workdir, tmp_path):
 def test_cycle_tab_screenshot(qapp, workdir, tmp_path):
     win = make_window(tmp_path / "w")
     win.show()
-    win.load_paths([workdir])
+    win.load_paths(all_files(workdir))
     win.tabs.setCurrentWidget(win.cv_tab)
     cyc = win.cv_tab.cycles
     cyc.select_run(find_cv_run(win, B2_PS).uid)

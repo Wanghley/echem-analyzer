@@ -8,7 +8,7 @@ from echem_analyzer import palette, theme
 from echem_analyzer.gui import main_window as mw
 from echem_analyzer.gui.ui_kit import CollapsibleCard
 from echem_analyzer.project import SUFFIX
-from helpers import fill_additions, find_ca, find_cv_run, make_window, shot
+from helpers import FILES, all_files, fill_additions, find_ca, find_cv_run, make_window, shot
 from PySide6.QtCore import Qt
 
 B2_CSV, B2_PS = "2026-11-02 B2 GY data.csv", "2026-11-02 B2 GY data.pssession"
@@ -30,7 +30,7 @@ def test_welcome_page_until_data_is_loaded(qapp, workdir, tmp_path):
     assert "0 files" in win.count_label.text()
     shot(win, qapp, "9_welcome")
 
-    win.load_paths([workdir])
+    win.load_paths(all_files(workdir))
     assert win.stack.currentIndex() == mw.PAGE_WORK and win.files_dock.isVisible()
     assert win.act_pdf.isEnabled() and win.act_xlsx.isEnabled() and win.export_btn.isEnabled()
     assert "4 files" in win.count_label.text() and "6 CA runs" in win.count_label.text()
@@ -47,7 +47,7 @@ def test_loading_behind_the_welcome_page_draws_every_plot(qapp, workdir, tmp_pat
     win = make_window(tmp_path / "w")
     win.show()
     assert win.stack.currentIndex() == mw.PAGE_WELCOME
-    win.load_paths([workdir])
+    win.load_paths(all_files(workdir))
     assert win.ca_tab.ax_ca.lines and win.ca_tab.result is not None
     assert win.cv_tab.cycles.ax_cv.lines and win.cv_tab.cycles.results
     assert win.compare_tab.ax_ca.lines
@@ -81,7 +81,7 @@ def test_toolbar_shows_project_name_and_unsaved_marker(qapp, workdir, tmp_path):
 def test_switching_theme_restyles_window_and_plots(qapp, workdir, tmp_path):
     win = make_window(tmp_path / "w")
     win.show()
-    win.load_paths([workdir])
+    win.load_paths(all_files(workdir))
     ca = win.ca_tab
     ca.select_curve(find_ca(win, B2_CSV).uid)
     assert theme.current().name == "light" and ca.ax_ca.get_facecolor()[:3] == pytest.approx(
@@ -141,7 +141,7 @@ def test_every_palette_defines_every_token_with_valid_colours():
 def test_ca_tiles_follow_the_fit(qapp, real_workdir, tmp_path):
     win = make_window(tmp_path / "w")
     win.show()
-    win.load_paths([real_workdir])
+    win.load_paths(all_files(real_workdir))
     ca = win.ca_tab
     ca.select_curve(find_ca(win, B2_CSV).uid)
     assert ca.kpi_sens.value.text() == "—" and "concentrations" in ca.kpi_sens.sub.text()
@@ -159,7 +159,7 @@ def test_ca_tiles_follow_the_fit(qapp, real_workdir, tmp_path):
 def test_cv_tiles_report_conditioning(qapp, real_workdir, tmp_path):
     win = make_window(tmp_path / "w")
     win.show()
-    win.load_paths([real_workdir])
+    win.load_paths(all_files(real_workdir))
     cyc = win.cv_tab.cycles
     cyc.select_run(find_cv_run(win, B2_PS).uid)
     assert cyc.kpi_cycles.value.text() == "5 / 5"
@@ -176,7 +176,7 @@ def test_cv_tiles_report_conditioning(qapp, real_workdir, tmp_path):
 def test_export_actions_write_real_files(qapp, workdir, tmp_path):
     win = make_window(tmp_path / "w")
     win.show()
-    win.load_paths([workdir])
+    win.load_paths(all_files(workdir))
     fill_additions(win.ca_tab)
     win.session.set_meta(__import__("echem_analyzer.models", fromlist=["x"]).ProjectMeta(name="Export test"))
 
@@ -192,7 +192,7 @@ def test_export_actions_write_real_files(qapp, workdir, tmp_path):
 def test_export_dialogs_add_the_extension_and_report_done(qapp, workdir, tmp_path, monkeypatch):
     win = make_window(tmp_path / "w")
     win.show()
-    win.load_paths([workdir])
+    win.load_paths(all_files(workdir))
     done = []
     monkeypatch.setattr(win, "_export_done", lambda title, msg, path: done.append((title, path)))
     monkeypatch.setattr(QFileDialog, "getSaveFileName", staticmethod(lambda *a, **k: (str(tmp_path / "noext"), "")))
@@ -215,7 +215,7 @@ def test_nothing_to_export_is_explained_not_silent(qapp, tmp_path, monkeypatch):
 def test_advanced_settings_start_folded(qapp, workdir, tmp_path):
     win = make_window(tmp_path / "w")
     win.show()
-    win.load_paths([workdir])
+    win.load_paths(all_files(workdir))
     cards = win.ca_tab.panel.findChildren(CollapsibleCard)
     assert len(cards) == 1 and not cards[0].is_expanded() and not cards[0].content.isVisible()
     cards[0].toggle.click()
@@ -230,3 +230,10 @@ def test_plot_toolbar_is_compact(qapp, workdir, tmp_path):
     labels = [a.text() for a in win.ca_tab.ca_plot.toolbar.actions() if a.text()]
     assert labels == ["Home", "Back", "Forward", "Pan", "Zoom", "Save"]
     assert "Subplots" not in labels and "Customize" not in labels
+
+
+def test_adding_a_folder_leaves_out_the_csv_its_session_holds(qapp, workdir, tmp_path):
+    win = make_window(tmp_path / "cfg")
+    win.load_paths([workdir])
+    assert sorted(f.name for f in win.session.files) == sorted(n for n in FILES if n != B2_CSV)
+    assert f"Left out {B2_CSV}" in win.statusBar().currentMessage()
