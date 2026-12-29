@@ -5,6 +5,10 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")   # no display needed for 
 
 import pytest
 
+from echem_analyzer.headless import use_system_fonts
+
+use_system_fonts()
+
 PROJECT = Path(__file__).resolve().parents[1]
 DATA_DIR = (
     PROJECT.parents[1] / "Fabrication & Profilometry" / "2026-11-02 LPA GY CSF data"

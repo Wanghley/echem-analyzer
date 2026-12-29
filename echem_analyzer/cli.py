@@ -32,6 +32,8 @@ class CliError(Exception):
 def _qt():
     """A Qt application that needs no display, for the PDF writer and the fonts of the plots."""
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    from .headless import use_system_fonts
+    use_system_fonts()
     from PySide6.QtGui import QGuiApplication
     app = QGuiApplication.instance() or QGuiApplication(["echem-analyzer"])
     app.setApplicationName("Echem Analyzer")

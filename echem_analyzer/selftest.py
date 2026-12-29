@@ -238,6 +238,8 @@ def run(out: str | None = None) -> int:
     """Run every step; write a JSON outcome to ``out`` (or print it); return the exit code."""
     from PySide6.QtWidgets import QApplication
     from . import __version__
+    from .headless import use_system_fonts
+    use_system_fonts()
     app = QApplication.instance() or QApplication(sys.argv[:1])          # noqa: F841
     results, ok = [], True
     ctx: dict = {}
