@@ -5,6 +5,22 @@ uses [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`, tagged `vM
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-29
+
+A session file that a copy or a cloud sync left incomplete now opens, and says what it could not recover.
+
+### Added
+- **PSTrace's operator notes** are read from `.pssession` files and shown in *Measurements*, the project tree and the report.
+
+### Fixed
+- **A `.pssession` that ends early no longer fails to open** with a parser error. Every complete run is read and the run the cut went through is rebuilt from
+  the raw data PSTrace stores beside the plotted curve. A message says what may be missing, and the **Checks** column, the report and `echem-analyzer qc`
+  mark the affected runs: a warning when all points are there (restored ones do not have PSTrace's smoothing), an error when some are not.
+  Your file is not changed. Runs saved after the cut leave no trace, so open the original in PSTrace and save it again if you can.
+- **Adding a folder** that holds a measurement as both `.csv` and `.pssession` under one name no longer loads it twice: the file that holds everything is
+  loaded and the other is named in the status bar. Files you choose yourself are always loaded.
+- **Files that cannot be read** (empty, not a PalmSens session, damaged in the middle, no data) say so in words instead of showing the parser's error.
+
 ## [0.6.1] - 2026-11-15
 
 Numbers you can trust: seven places where two numbers the app showed could disagree are fixed, a calibration is judged more carefully, and the app leaves a trace when something goes wrong.
@@ -241,7 +257,8 @@ First tagged release: the platform for sensor electrochemistry beyond standard a
 - 0.2: multi-cycle CV analysis, saveable projects and named presets.
 - 0.1: chronoamperometry standard addition with LOD and LOQ, and comparison of runs.
 
-[Unreleased]: https://github.com/Wanghley/echem-analyzer/compare/v0.6.1...HEAD
+[Unreleased]: https://github.com/Wanghley/echem-analyzer/compare/v0.6.2...HEAD
+[0.6.2]: https://github.com/Wanghley/echem-analyzer/releases/tag/v0.6.2
 [0.6.1]: https://github.com/Wanghley/echem-analyzer/releases/tag/v0.6.1
 [0.6.0]: https://github.com/Wanghley/echem-analyzer/releases/tag/v0.6.0
 [0.5.2]: https://github.com/Wanghley/echem-analyzer/releases/tag/v0.5.2
