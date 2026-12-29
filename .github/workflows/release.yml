@@ -123,7 +123,7 @@ jobs:
           cat artifacts/*.sha256 | tr -d '\r' > artifacts/SHA256SUMS.txt          # one list, with Unix line endings whatever the runner wrote
           rm artifacts/*.sha256
           ls -l artifacts
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           name: Echem Analyzer ${{ github.ref_name }}
           body_path: notes.md
