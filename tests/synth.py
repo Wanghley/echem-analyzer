@@ -126,3 +126,44 @@ def write_autolab_txt(path: Path, columns: list[str], rows, delimiter: str = ";"
     num = lambda v: (f"{v:.6e}" if isinstance(v, float) else str(v)).replace(".", decimal)                  # noqa: E731
     lines = [delimiter.join(columns)] + [delimiter.join(num(v) for v in r) for r in rows]
     path.write_bytes(("\r\n".join(lines) + "\r\n").encode("utf-8"))
+
+
+_UNITS = {"t": ("PalmSens.Units.Time", "s", "Time"), "e": ("PalmSens.Units.Volt", "V", "Potential"),
+          "i": ("PalmSens.Units.MicroAmpere", "A", "Current")}
+_ARRAY_TYPE = {"t": 0, "e": 1, "i": 2}
+
+
+def _raw(kind: str, description: str, values) -> dict:
+    unit, symbol, quantity = _UNITS[kind]
+    return {"Type": "PalmSens.Data.DataArray", "ArrayType": _ARRAY_TYPE[kind], "Description": description,
+            "Unit": {"Type": unit, "S": symbol, "Q": quantity}, "DataValues": [{"V": float(v), "S": 0} for v in values]}
+
+
+def pstrace_session(runs: list[dict], encoding: str = "utf-16") -> bytes:
+    """A session laid out the way PSTrace writes one: raw data block first, then method, then the plotted curves.
+
+    A CA run is ``{title, kind: "ca", t, i, e, plotted?, notes?}``; a CV run is ``{title, kind: "cv", t, scans: [(e, i)]}``.
+    ``plotted`` is the current as drawn when it differs from the raw one (PSTrace smooths isolated noisy points).
+    """
+    measurements = []
+    for n, run in enumerate(runs):
+        suffix = run["title"][run["title"].index(" ["):] if " [" in run["title"] else ""
+        t = np.asarray(run["t"], float)
+        if run["kind"] == "ca":
+            method = f"METHOD_ID=ad\r\nE={run['e']}\r\nT_INTERVAL={t[1] - t[0]:.6g}\r\n"
+            values = [_raw("t", "time", t), _raw("e", "potential", np.full(t.size, run["e"])), _raw("i", "current", run["i"])]
+            curves = [("CA i vs t" + suffix, _raw("t", "time", t), _raw("i", "current", run.get("plotted", run["i"])))]
+        else:
+            method = "METHOD_ID=cv\r\nSCAN_RATE=0.05\r\n"
+            values, curves = [_raw("t", "time", t)], []
+            for k, (e, i) in enumerate(run["scans"], start=1):
+                values += [_raw("e", f"scan{k}", e), _raw("i", f"scan{k}", i)]
+                curves.append((f"CV i vs E Scan {k}{suffix}", _raw("e", f"scan{k}", e), _raw("i", f"scan{k}", i)))
+        if run.get("notes"):
+            method += f"NOTES={run['notes']}\r\n"
+        measurements.append({
+            "Title": run["title"], "TimeStamp": 1000 + n, "DataSet": {"Type": "x", "Values": values}, "Method": method,
+            "Curves": [{"Appearance": {"Color": "red"}, "Title": title, "Hash": [1, 2], "XAxisDataArray": x,
+                        "YAxisDataArray": y} for title, x, y in curves], "EISDataList": []})
+    doc = {"Type": "PalmSens.DataFiles.SessionFile", "CoreVersion": "5.13", "Measurements": measurements}
+    return (json.dumps(doc, separators=(",", ":"), ensure_ascii=False) + "\ufeff").encode(encoding)

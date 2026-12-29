@@ -4,13 +4,15 @@ from __future__ import annotations
 import csv
 import io
 import json
+import logging
 import re
+from urllib.parse import unquote
 from pathlib import Path
 from typing import Iterable, Optional
 
 import numpy as np
 
-from . import techniques
+from . import pssession_repair, techniques
 from .models import KIND_CA, KIND_CV, Curve, DataFile
 
 # --------------------------------------------------------------------------- helpers
@@ -23,6 +25,8 @@ _CURRENT_SCALE_TO_UA = {
     "PicoAmpere": 1e-6,
 }
 _UNIT_LABEL_TO_UA = {"A": 1e6, "mA": 1e3, "µA": 1.0, "uA": 1.0, "nA": 1e-3, "pA": 1e-6}
+
+log = logging.getLogger("echem_analyzer")
 
 _STOCK_RE = re.compile(r"(\d+(?:[.,]\d+)?)\s*(mM|µM|μM|uM|nM|M)(?![A-Za-z])")
 
@@ -136,6 +140,12 @@ def _method_value(method: str, key: str) -> Optional[str]:
     return m.group(1).strip() if m else None
 
 
+def _notes(method: str) -> str:
+    """The operator's notes PSTrace keeps in the method text (percent-encoded, "%crlf" for a new line)."""
+    raw = _method_value(method, "NOTES") or ""
+    return unquote(raw.replace("%crlf", "\n")).strip()
+
+
 def _array_values(arr: dict) -> np.ndarray:
     return np.asarray([v["V"] for v in arr.get("DataValues", [])], dtype=float)
 
@@ -182,11 +192,50 @@ def _eis_curves(meas: dict, run_title: str, path: Path, start_index: int) -> lis
     return out
 
 
+_SAVE_AGAIN = "Open it in PSTrace and save it again, or copy it again from the computer that recorded it."
+
+
+def _session_document(path: Path) -> tuple[dict, list[str]]:
+    """The JSON document of a session file, repaired if the file ends early, and what to tell the user about that."""
+    raw = path.read_bytes()
+    if not raw.strip(b"\0 \r\n\t"):
+        raise ValueError("the file is empty. It may not have finished downloading or syncing.")
+    if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+        raw = raw[: len(raw) // 2 * 2]                 # a cut file can end in half a character
+        text = raw.decode("utf-16", errors="replace")
+    else:
+        text = decode_text(raw)
+    text = text.lstrip("\ufeff")
+    try:
+        doc = json.loads(text[: text.rfind("}") + 1])  # drop trailing NULs / garbage
+        recovered = None
+    except ValueError as exc:
+        log.warning("%s: not readable as JSON (%s); trying to repair", path.name, exc)
+        if not text.startswith("{"):
+            raise ValueError("this is not a PalmSens session file.") from exc
+        try:
+            recovered = pssession_repair.salvage(text)
+        except pssession_repair.Unrepairable as why:
+            log.warning("%s: cannot repair: %s", path.name, why)
+            raise ValueError(f"the file is damaged and nothing in it can be read safely. {_SAVE_AGAIN}") from exc
+        doc = recovered.doc
+    if not isinstance(doc, dict) or not isinstance(doc.get("Measurements"), list):
+        raise ValueError("this is not a PalmSens session file.")
+    if recovered is None:
+        return doc, []
+    n = len(recovered.run_titles)
+    message = (f"This file ends early. {n} run{'s were' if n != 1 else ' was'} recovered; anything saved after "
+               f"'{recovered.run_titles[-1]}' is missing. {_SAVE_AGAIN}")
+    if recovered.short_title:
+        message += f" '{recovered.short_title}' itself may be incomplete: see its checks."
+    if recovered.lost_title:
+        message += f" '{recovered.lost_title}' had only just started and could not be recovered."
+    return doc, [message]
+
+
 def load_pssession(path: str | Path) -> DataFile:
     path = Path(path)
-    text = decode_text(path.read_bytes()).lstrip("﻿")
-    text = text[: text.rfind("}") + 1]          # drop trailing NULs / garbage
-    doc = json.loads(text)
+    doc, warnings = _session_document(path)
 
     curves: list[Curve] = []
     for mi, meas in enumerate(doc.get("Measurements", [])):
@@ -226,6 +275,10 @@ def load_pssession(path: str | Path) -> DataFile:
                 "device": meas.get("DeviceSerial", ""),
                 "method_id": method_id,
             }
+            if _notes(method):
+                meta["notes"] = _notes(method)
+            if "_recovered" in c:
+                meta["recovered"] = c["_recovered"]
             if kind == KIND_CA:
                 if e_dc is not None:
                     try:
@@ -253,8 +306,8 @@ def load_pssession(path: str | Path) -> DataFile:
                       scan=scan, meta=meta, source=str(path), uid=f"{path.name}#{len(curves)}")
             )
     if not curves:
-        raise ValueError(f"{path.name}: no curves found")
-    return DataFile(path=path, fmt="pssession", curves=curves)
+        raise ValueError("no measurements with data were found in this session.")
+    return DataFile(path=path, fmt="pssession", curves=curves, warnings=warnings)
 
 
 # --------------------------------------------------------------------------- dispatcher

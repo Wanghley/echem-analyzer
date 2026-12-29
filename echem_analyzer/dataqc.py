@@ -36,7 +36,7 @@ CURRENT_LIMIT_UA = 1e5             # 100 mA
 
 @dataclass(frozen=True)
 class Flag:
-    code: str                      # nan | short | flat | time-order | clipped | spike | freq | drift | units | duplicate
+    code: str                      # incomplete | nan | short | flat | time-order | clipped | spike | freq | drift | units | duplicate
     severity: str                  # error | warning | info
     message: str
 
@@ -111,9 +111,28 @@ def _impedance_flags(curve: Curve) -> list[Flag]:
     return flags
 
 
+def _recovery_flags(curve: Curve) -> list[Flag]:
+    """Say what was restored or is missing in a run read from a file that ends early."""
+    info = curve.meta.get("recovered")
+    if not info:
+        return []
+    said, severity = ["Read from a file that ends early."], WARNING
+    if info.get("missing"):
+        severity = ERROR
+        said.append(f"Only {curve.n} of {info['expected']} points are in the file.")
+    elif info.get("length_unknown"):
+        severity = ERROR
+        said.append("Points at the end may be missing.")
+    if info.get("restored"):
+        said.append(f"{info['restored']} point(s) were restored from the raw data block, without PSTrace's smoothing.")
+    if info.get("inferred"):
+        said.append("The method was lost: its settings were worked out from the data.")
+    return [Flag("incomplete", severity, " ".join(said))]
+
+
 def check_curve(curve: Curve) -> list[Flag]:
     """Everything worth a second look in one curve, most serious first."""
-    flags: list[Flag] = []
+    flags: list[Flag] = _recovery_flags(curve)
     x, y = np.asarray(curve.x, float), np.asarray(curve.y, float)
     if curve.kind == techniques.EIS:
         flags += _impedance_flags(curve)

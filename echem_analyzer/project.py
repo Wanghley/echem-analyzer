@@ -206,7 +206,10 @@ def save_project(path: str | Path, data: ProjectData, include_plots: bool = True
                 "scan": c.scan, "meta": c.meta, "source": c.source, "array": n, "extra": sorted(c.extra),
             })
             n += 1
-        files_json.append({"path": str(f.path), "fmt": f.fmt, "exported_at": f.exported_at, "curves": curves})
+        entry = {"path": str(f.path), "fmt": f.fmt, "exported_at": f.exported_at, "curves": curves}
+        if f.warnings:                                   # optional: older releases ignore it
+            entry["warnings"] = list(f.warnings)
+        files_json.append(entry)
 
     doc = {
         "format": FORMAT, "version": VERSION, "app_version": data.app_version,
@@ -290,7 +293,8 @@ def load_project(path: str | Path) -> ProjectData:
                         source=cj.get("source", fj["path"]), uid=cj["uid"], extra=extra,
                     ))
                 files.append(DataFile(path=Path(fj["path"]), fmt=fj.get("fmt", "csv"), curves=curves,
-                                      exported_at=fj.get("exported_at", "")))
+                                      exported_at=fj.get("exported_at", ""),
+                                      warnings=[str(w) for w in (fj.get("warnings") or [])]))
             ca = {uid: CAAnalysisSettings.from_dict(d) for uid, d in (doc.get("ca_settings") or {}).items()}
             cv = {uid: CVSettings.from_dict(d) for uid, d in (doc.get("cv_settings") or {}).items()}
             meta = ProjectMeta.from_dict(doc.get("meta") or {})

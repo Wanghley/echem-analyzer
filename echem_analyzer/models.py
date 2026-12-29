@@ -45,6 +45,7 @@ class DataFile:
     fmt: str                       # the reader that produced it: "csv" | "pssession" | "gamry" | ... (see readers)
     curves: list[Curve] = field(default_factory=list)
     exported_at: str = ""
+    warnings: list[str] = field(default_factory=list)   # what the user must know about the file as a whole
 
     @property
     def name(self) -> str:
