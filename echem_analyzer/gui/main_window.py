@@ -758,15 +758,19 @@ class MainWindow(QMainWindow):
             n_ca = sum(len(f.of_kind(KIND_CA)) for f in loaded)
             n_cv = sum(len(f.of_kind(KIND_CV)) for f in loaded)
             n_all = sum(len(f.curves) for f in loaded)
-            self.statusBar().showMessage(f"Added {len(loaded)} file(s): {n_all} measurement(s) ({n_ca} CA, {n_cv} CV scan(s)).")
+            left_out = " ".join(self.session.last_notes)
+            self.statusBar().showMessage(
+                f"Added {len(loaded)} file(s): {n_all} measurement(s) ({n_ca} CA, {n_cv} CV scan(s)). {left_out}".rstrip())
             first_ca = next((c for f in loaded for c in f.of_kind(KIND_CA)), None)
             if first_ca is not None:
                 self.ca_tab.select_curve(first_ca.uid)
                 self.tabs.setCurrentWidget(self.ca_tab)
             else:                                   # no chronoamperometry: land on the measurement list
                 self.tabs.setCurrentWidget(self.measurements_tab)
-        if errors:
-            QMessageBox.warning(self, "Some files could not be loaded", "\n".join(errors))
+        warnings = [f"{f.name}: {w}" for f in loaded for w in f.warnings]
+        if errors or warnings:
+            title = "Some files could not be loaded" if errors else "Some files are incomplete"
+            QMessageBox.warning(self, title, "\n\n".join(errors + warnings))
         for table in tables:
             self.import_table_from(table)
 
@@ -781,7 +785,8 @@ class MainWindow(QMainWindow):
                 tag = c.kind if c.kind != "OTHER" else "··"
                 it = QTreeWidgetItem([f"{tag}  {curve_short_label(c)}"])
                 it.setData(0, Qt.UserRole, c.uid)
-                it.setToolTip(0, c.label)
+                notes = c.meta.get("notes")
+                it.setToolTip(0, f"{c.label}\n\n{notes}" if notes else c.label)
                 top.addChild(it)
             top.setExpanded(True)
 

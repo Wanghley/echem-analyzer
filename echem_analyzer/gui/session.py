@@ -6,7 +6,7 @@ from typing import Iterable, Optional
 
 from PySide6.QtCore import QObject, QSettings, Signal
 
-from .. import __version__, dataqc, io_palmsens, readers
+from .. import __version__, dataqc, io_palmsens, pairing, readers
 from ..ca_analysis import detect_step_events, sync_step_lists
 from ..cv_analysis import CVRun, group_cv_runs
 from ..analyzers import ANALYZERS, ResponseSpec, stale_responses, upsert_responses
@@ -43,6 +43,7 @@ class Session(QObject):
             presets_path = Path(qsettings.fileName()).with_name("presets.json")
         self.presets = PresetStore(presets_path)
         self.files: list[DataFile] = []
+        self.last_notes: list[str] = []
         self.settings: dict[str, CAAnalysisSettings] = {}
         self.cv_settings: dict[str, CVSettings] = {}
         self.responses: list[Response] = []
@@ -58,20 +59,27 @@ class Session(QObject):
     def add_paths(self, paths: Iterable[str | Path]) -> tuple[list[DataFile], list[str]]:
         loaded: list[DataFile] = []
         errors: list[str] = []
-        todo: list[Path] = []
-        for p in map(Path, paths):
-            if p.is_dir():
-                todo += readers.find_files(p)
-            elif p.suffix.lower() in readers.suffixes():
-                todo.append(p)
-            else:
-                errors.append(f"{p.name}: unsupported file type")
-        for p in todo:
+        self.last_notes: list[str] = []          # what was left out of a folder, and why
+
+        def read(p: Path) -> Optional[DataFile]:
             try:
-                f = readers.load(p)
+                return readers.load(p)
             except Exception as exc:  # noqa: BLE001 - report any parse problem to the user
                 errors.append(f"{p.name}: {exc}")
-                continue
+                return None
+
+        found: list[DataFile] = []
+        for p in map(Path, paths):
+            if p.is_dir():                        # a folder may hold the same run as CSV and as session
+                kept, notes = pairing.choose([f for f in map(read, readers.find_files(p)) if f is not None])
+                found += kept
+                self.last_notes += notes
+            elif p.suffix.lower() in readers.suffixes():
+                found += [f for f in [read(p)] if f is not None]
+            else:
+                errors.append(f"{p.name}: unsupported file type")
+        for f in found:
+            p = f.path
             for k, c in enumerate(f.curves):
                 c.uid = f"{p}#{k}"
             existing = next((j for j, o in enumerate(self.files) if o.path == p), None)
@@ -88,7 +96,7 @@ class Session(QObject):
 
     def data_flags(self) -> dict[str, list[dataqc.Flag]]:
         """What the import checks found, by curve uid.  Recomputed only when the curves, their technique or their length change."""
-        key = tuple((c.uid, c.kind, c.n) for f in self.files for c in f.curves)
+        key = tuple((c.uid, c.kind, c.n, str(c.meta.get("recovered"))) for f in self.files for c in f.curves)
         if key != self._flags_key:
             self._flags, self._flags_key = dataqc.check_files(self.files), key
         return self._flags

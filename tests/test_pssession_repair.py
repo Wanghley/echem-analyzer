@@ -4,7 +4,7 @@ import json
 import numpy as np
 import pytest
 
-from echem_analyzer import dataqc, project, pssession_repair, readers
+from echem_analyzer import dataqc, pairing, project, pssession_repair, readers
 from echem_analyzer.io_palmsens import load_pssession
 
 import synth
@@ -158,3 +158,36 @@ def test_warnings_survive_a_project(tmp_path):
     assert again.warnings == data.warnings
     assert again.curves[-1].meta["recovered"] == data.curves[-1].meta["recovered"]
     assert again.curves[3].meta["notes"] == data.curves[3].meta["notes"]
+
+
+def _folder(tmp_path, session: bytes, curves) -> list:
+    (tmp_path / "run.pssession").write_bytes(session)
+    synth.write_pstrace_csv(tmp_path / "run.csv", curves)
+    return [readers.load(p) for p in readers.find_files(tmp_path)]
+
+
+def _csv_curves(*names):
+    all_ = {"CA": ("Chronoamperometry: CA i vs t", T, PLOTTED, "s", "µA"),
+            "CA1": ("Chronoamperometry [1]: CA i vs t [1]", T, PLOTTED * 2, "s", "µA"),
+            **{f"S{k}": (f"Cyclic Voltammetry: CV i vs E Scan {k}", e, i, "V", "µA") for k, (e, i) in enumerate(SCANS, start=1)}}
+    return [all_[n] for n in names]
+
+
+def test_folder_with_equal_exports_loads_the_session(tmp_path):
+    kept, notes = pairing.choose(_folder(tmp_path, FULL, _csv_curves("S1", "S2", "S3", "CA", "CA1")))
+    assert [f.fmt for f in kept] == ["pssession"] and "run.csv" in notes[0]
+
+
+def test_folder_keeps_the_csv_of_a_cut_session(tmp_path):
+    cut = _cut_inside('"Description":"current"', 3, 600)
+    kept, notes = pairing.choose(_folder(tmp_path, cut, _csv_curves("S1", "S2", "S3", "CA", "CA1")))
+    assert [f.fmt for f in kept] == ["csv"] and "ends early" in notes[0]
+    ca = [c for c in kept[0].curves if c.kind == "CA"]
+    assert [c.meta["E"] for c in ca] == pytest.approx([-0.1, -0.2])          # taken from the session's method
+    assert ca[0].meta["notes"] == "20 ul PBS\nBlank" and not any("recovered" in c.meta for c in ca)
+
+
+def test_folder_loads_both_when_each_has_its_own_run(tmp_path):
+    curves = _csv_curves("CA") + [("Extra: CA i vs t [9]", T, RAW * 9, "s", "µA")]
+    kept, notes = pairing.choose(_folder(tmp_path, FULL, curves))
+    assert sorted(f.fmt for f in kept) == ["csv", "pssession"] and not notes
