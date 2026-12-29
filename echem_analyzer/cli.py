@@ -137,6 +137,7 @@ def cmd_qc(a: argparse.Namespace) -> int:
     flags = dataqc.check_files(files)
     rows = []
     for f in files:
+        rows += [{"file": f.name, "curve": "", "severity": dataqc.WARNING, "code": "file", "message": w} for w in f.warnings]
         for c in f.curves:
             for fl in flags.get(c.uid, []):
                 rows.append({"file": f.name, "curve": c.label, "severity": fl.severity, "code": fl.code, "message": fl.message})
@@ -150,7 +151,8 @@ def cmd_qc(a: argparse.Namespace) -> int:
         for p, reason in problems:
             print(f"{p}: error: {reason}")
         for r in rows:
-            print(f"{r['file']} :: {r['curve']}: {r['severity']}: {r['message']}")
+            where = f" :: {r['curve']}" if r["curve"] else ""
+            print(f"{r['file']}{where}: {r['severity']}: {r['message']}")
         print(f"{len(files)} files, {curves} curves: {errors} errors, {warnings} warnings")
     return 1 if errors or (a.strict and warnings) else 0
 
@@ -164,6 +166,8 @@ def cmd_convert(a: argparse.Namespace) -> int:
         data = readers.load(p)
     except (ValueError, OSError) as exc:
         raise CliError(f"cannot read {a.file}: {exc}") from exc
+    for w_ in data.warnings:
+        print(f"warning: {data.name}: {w_}", file=sys.stderr)
     buf = io.StringIO()
     w = csv.writer(buf, lineterminator="\n")
     w.writerow(["file", "curve", "kind", "scan", "x", "y", "x_unit", "y_unit"])

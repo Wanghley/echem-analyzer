@@ -226,6 +226,18 @@ def build_report(data: ProjectData, with_figures: bool = True) -> Report:
     if findings:                                       # only when there is something to say; a clean project stays short
         overview.blocks.append(TableBlock(["File", "Measurement", "Finding"], findings,
                                           "Data checks: look at these before relying on the numbers", align_right_from=3))
+    for f in data.files:
+        for w in f.warnings:
+            overview.blocks.append(NoteBlock(f"{f.name}: {w}", "warning"))
+    notes = {}                                          # one line per run: the scans of a CV share their notes
+    for df in data.files:
+        for c in df.curves:
+            if c.meta.get("notes"):
+                run = c.meta.get("run_title") or curve_short_label(c)
+                notes[(df.name, c.meta.get("measurement_index"), run)] = [df.name, run, c.meta["notes"].replace("\n", "; ")]
+    if notes:
+        overview.blocks.append(TableBlock(["File", "Run", "Notes"], list(notes.values()), "Operator notes",
+                                          align_right_from=3))
     sections.append(overview)
 
     ca_runs, cv_runs = analysed_runs(data)

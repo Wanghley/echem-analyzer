@@ -1,6 +1,7 @@
 """Measurements: everything loaded, with its recognised technique (which you can correct) and a preview."""
 from __future__ import annotations
 
+from html import escape
 from typing import Optional
 
 from PySide6.QtCore import Qt, Signal
@@ -148,12 +149,17 @@ class MeasurementsTab(QWidget):
         self._show_checks(c)
 
     def _show_checks(self, c: Optional[Curve]) -> None:
+        """The findings of the import checks and the operator's notes for the selected curve."""
         found = self.session.data_flags().get(c.uid, []) if c is not None else []
-        if not found:
+        notes = str(c.meta.get("notes") or "") if c is not None else ""
+        if not found and not notes:
             self.checks_notice.setVisible(False)
             return
         mark = {dataqc.ERROR: "✖", dataqc.WARNING: "⚠", dataqc.INFO: "ℹ"}
-        self.checks_notice.show_message("<br>".join(f"{mark[f.severity]} {f.message}" for f in found), "warning")
+        lines = [f"{mark[f.severity]} {escape(f.message, quote=False)}" for f in found]
+        if notes:
+            lines.append("<b>Notes:</b> " + escape(notes, quote=False).replace("\n", "<br>"))
+        self.checks_notice.show_message("<br>".join(lines), "warning" if found else "info")
 
     def _analyse(self) -> None:
         c = self.selected()
