@@ -17,6 +17,15 @@ no reader recognises opens the import dialog when you drop it on the window. CV 
 into scans at their reversal points; when a file does not state the scan rate, one is estimated from the time and potential
 columns and marked as estimated.
 
+**Files that end early.** A `.pssession` that a copy or a cloud sync left incomplete is still opened: every complete run is
+read, the run the cut went through is rebuilt from the raw data stored beside the plotted curve (without PSTrace's smoothing),
+and a message says what may be missing. The **Checks** column marks those runs, as a warning when every point is there and an
+error when some are not. Your file is never changed.
+
+**Folders.** When a folder holds a measurement both as `.csv` and as `.pssession` under the same name, only the file that holds
+everything is loaded (the status bar says which was left out). Files you pick yourself are always loaded. PSTrace's operator
+notes are shown with each measurement and listed in the report.
+
 **Prototypes.** The Study tab's **Devices** tab records each electrode's variant, lot, date and fabrication parameters (import or export CSV), holds
 acceptance rules (for example ΔEp ≤ 80 mV and a peak-current ratio of 0.9–1.1 from a ferri/ferrocyanide CV, using the **Redox couple** analysis) and shows
 pass or fail per electrode and the yield of each variant or lot with its 95 % interval. The **Variants** tab compares variants (mean sensitivity with an

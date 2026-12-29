@@ -125,6 +125,8 @@ taken as fully dissociated, so phosphate buffers are approximate.</li>
 findings are listed in the report's Overview. A finding means <i>look at this</i>, never <i>this is wrong</i>: the thresholds are
 deliberately cautious, and nothing is removed or changed for you.</p>
 """ + _table([
+        ("Incomplete run", "The run was read from a session file that ends early. A <b>warning</b> when every point could be restored, an "
+                           "<b>error</b> when points are missing."),
         ("Points that are not numbers", "Missing values in the file. An <b>error</b> when more than half of the trace is missing."),
         ("Time runs backwards or repeats", "<b>Error</b>: step times, rates and drift cannot be trusted. Not applied to a potential axis, which turns by design."),
         ("Current stuck at one value", f"The largest or smallest value repeated in a row (at least {dataqc.SATURATION_MIN_RUN} points and "
@@ -440,6 +442,11 @@ button its BibTeX and APA. The version is the one the program shows, so cite the
 <ul>
 <li><b>A file is misread</b> (wrong technique, empty curve): change the technique in Measurements, or use <i>Import table…</i>. Unrecognised DPV / SWV / EIS / OCP exports
 are the most likely, because their readers were built from the format, not from your files.</li>
+<li><b>“This file ends early”:</b> the <code>.pssession</code> was not completely written, usually by a copy or a cloud sync that
+stopped. What is complete is loaded and the cut run is rebuilt from the raw data in the file; restored points do not have PSTrace's
+smoothing, and runs saved after the cut leave no trace. Open the original in PSTrace and save it again if you can. Your file is not changed.</li>
+<li><b>A file was left out of a folder:</b> the folder held the same measurement as CSV and as session, and one holds everything the
+other does. Add the file by hand to load it anyway.</li>
 <li><b>Calibration says “pooled”:</b> several electrodes or times are in one line. Choose an Electrode and a Time in the calibration settings.</li>
 <li><b>No LOD:</b> you need ≥ 2 concentrations; for a log-linear model there is no single LOD.</li>
 <li><b>Reproducibility empty:</b> give each electrode its own Group name and measure the same concentrations on each.</li>
