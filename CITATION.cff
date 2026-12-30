@@ -3,7 +3,7 @@ message: "If you use Echem Analyzer in work you publish or share, the license re
 title: "Echem Analyzer"
 type: software
 version: "0.6.2"
-date-released: "2026-12-29"
+date-released: "2026-12-30"
 authors:
   - family-names: "Soares Martins"
     given-names: "Wanghley"
